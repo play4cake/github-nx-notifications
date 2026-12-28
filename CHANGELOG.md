@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1
+
+- github-notify 1.4.1: `docker stop` ends the notifier and the exporter in about a second with exit code 0, even
+  while a request is waiting for an answer; `weekly-preview` prints one line instead of a traceback when GitHub
+  does not answer, and leaves out only the line of a failed search.
+- nextcloud-notify stops on SIGTERM and SIGINT at once (before, PID 1 of the container ignored SIGTERM and got
+  SIGKILL after the stop timeout). A batch that was not sent comes after the start.
+- A test of the stop of nextcloud-notify (in the pause between polls and during a hanging request).
+
 ## 0.1.0
 
 - One image for github-notify 1.4.0 (notifier + exporter, the code of
