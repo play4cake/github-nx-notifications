@@ -14,16 +14,16 @@ One container image for two small Telegram notifiers, plus a daily check of loca
 | **nextcloud-notify** | Nextcloud activity → Telegram: uploads, changes, deletions, viruses found by files_antivirus | `--entrypoint python3 … -I /app/nextcloud/notify.py` |
 | **repo-check** (host, not in the image) | daily: uncommitted changes, extra branches, `main` ahead/behind `origin/main`, published copies lagging behind | systemd timer |
 
-github-notify is the code of [play4cake/github-notify](https://github.com/play4cake/github-notify) 1.4.0; its README
+github-notify is the code of [play4cake/github-notify](https://github.com/play4cake/github-notify) 1.4.1; its README
 lists every setting. Everything is Python / Bash standard library only. All tests run during the build: a failing
 test means no image.
 
 ### Build
 
 ```sh
-podman build --format docker -t localhost/github-nx-notifications:0.1.0 .
+podman build --format docker -t localhost/github-nx-notifications:0.1.1 .
 # or
-docker build -t localhost/github-nx-notifications:0.1.0 .
+docker build -t localhost/github-nx-notifications:0.1.1 .
 ```
 
 `--format docker` keeps the `HEALTHCHECK` instruction (podman's default OCI format drops it).
@@ -34,19 +34,19 @@ docker build -t localhost/github-nx-notifications:0.1.0 .
 # GitHub events -> Telegram
 podman run -d --name github-notify -v ./data:/data:Z \
   -e GITHUB_TOKEN=... -e GITHUB_USER=<you> -e TG_BOT_TOKEN=... -e TG_CHAT_ID=... \
-  localhost/github-nx-notifications:0.1.0 run
+  localhost/github-nx-notifications:0.1.1 run
 
 # metrics for Prometheus on :9887
 podman run -d --name github-exporter -p 127.0.0.1:9887:9887 \
   -e GITHUB_TOKEN=... -e GITHUB_USER=<you> -e STATUS_PORT=9887 \
-  localhost/github-nx-notifications:0.1.0 exporter
+  localhost/github-nx-notifications:0.1.1 exporter
 
 # Nextcloud activity -> Telegram (app password of a Nextcloud user)
 podman run -d --name nextcloud-notify -v ./state:/state:Z \
   -e NC_URL=http://nextcloud -e NC_PUBLIC_URL=https://cloud.example.com -e NC_USER=... -e NC_APP_PASSWORD=... \
   -e TG_BOT_TOKEN=... -e TG_CHAT_ID=... -e UI_LANG=en \
   --health-cmd 'wget -q -O /dev/null http://127.0.0.1:8080/health' \
-  --entrypoint python3 localhost/github-nx-notifications:0.1.0 -I /app/nextcloud/notify.py
+  --entrypoint python3 localhost/github-nx-notifications:0.1.1 -I /app/nextcloud/notify.py
 ```
 
 The image's own healthcheck belongs to github-notify, so nextcloud-notify gets `--health-cmd` (its `/health` answers
@@ -109,7 +109,7 @@ bash repo-check/tests/test-repo-check.sh repo-check/p4c-repo-check "$(mktemp -d)
 | **nextcloud-notify** | активность Nextcloud → Telegram: загрузки, изменения, удаления, вирусы (files_antivirus) | `--entrypoint python3 … -I /app/nextcloud/notify.py` |
 | **repo-check** (на хосте, не в образе) | раз в день: незакоммиченное, лишние ветки, `main` впереди/позади `origin/main`, отставшие публичные копии | таймер systemd |
 
-github-notify — это код [play4cake/github-notify](https://github.com/play4cake/github-notify) 1.4.0, все его настройки
+github-notify — это код [play4cake/github-notify](https://github.com/play4cake/github-notify) 1.4.1, все его настройки
 описаны там. Только стандартная библиотека Python / Bash. Все тесты идут при сборке: упал тест — образа нет.
 
 - **Сборка и запуск** — команды в разделе English. У образа свой healthcheck от github-notify, поэтому для

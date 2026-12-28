@@ -30,11 +30,19 @@
 #   sends directly at once; if the gateway is unreachable the batch waits (as when Telegram fails), and after
 #   TV_FALLBACK_AFTER seconds it is sent directly with a "bypassed the gateway" note; 400/413 drop the batch
 #   (a retry would not help).
+#
+# Stop: SIGTERM or SIGINT sets the STOP flag, so the pause between polls ends at once, and a request that is
+# waiting for Nextcloud, the gateway or Telegram (up to 30 s) is dropped. In a container Python is PID 1, and
+# the kernel does not apply the default action of SIGTERM to PID 1: without a handler the container would wait
+# for its stop timeout and get SIGKILL. The cursor moves only after a send, so a batch that was not sent is not
+# lost: its entries are read again after the start. Exit code 0, "stopped" in the log.
 # ==============================================================================
 import base64
+import contextlib
 import html
 import json
 import os
+import signal
 import sys
 import threading
 import time
@@ -108,6 +116,31 @@ TG_LIMIT = 3900       # margin below the Telegram limit of 4096
 AUTH = "Basic " + base64.b64encode(f"{NC_USER}:{NC_APP_PASSWORD}".encode()).decode()
 health = {"last_ok": 0.0, "last_id": 0, "sent": 0, "errors": 0}
 gateway_fail_since = 0.0   # since when the gateway has not accepted the current batch (0 - it accepts)
+STOP = threading.Event()   # SIGTERM or SIGINT came
+_net_depth = 0             # > 0: the main thread waits for the network (then a signal drops the request)
+
+
+class Stopping(BaseException):
+    """A stop during a network request. A BaseException, so `except Exception` of the poll loop does not catch it."""
+
+
+@contextlib.contextmanager
+def network():
+    global _net_depth
+    if threading.current_thread() is not threading.main_thread():
+        yield
+        return
+    _net_depth += 1
+    try:
+        yield
+    finally:
+        _net_depth -= 1
+
+
+def on_signal(signum, frame):
+    STOP.set()
+    if _net_depth:
+        raise Stopping(signal.Signals(signum).name)
 
 
 def log(*a):
@@ -121,10 +154,14 @@ def nc_request(method, path, body=None, headers=None):
     h.update(headers or {})
     req = urllib.request.Request(NC_URL + path, data=body, method=method, headers=h)
     try:
-        with urllib.request.urlopen(req, timeout=30) as r:
+        with network(), urllib.request.urlopen(req, timeout=30) as r:
             return r.status, dict(r.headers), r.read()
     except urllib.error.HTTPError as e:
-        return e.code, dict(e.headers or {}), e.read()
+        try:
+            with network():
+                return e.code, dict(e.headers or {}), e.read()
+        finally:
+            e.close()
 
 
 def fetch_activities(since):
@@ -284,7 +321,7 @@ def gateway_post(text, sound):
     req = urllib.request.Request(TV_URL + "/v1/send", data=body, method="POST",
                                  headers={"Content-Type": "application/json", "Authorization": "Bearer " + TV_TOKEN})
     try:
-        with urllib.request.urlopen(req, timeout=30) as r:
+        with network(), urllib.request.urlopen(req, timeout=30) as r:
             return r.status
     except urllib.error.HTTPError as e:
         e.close()
@@ -331,12 +368,16 @@ def tg_send(text, sound):
     }).encode()
     req = urllib.request.Request(f"https://api.telegram.org/bot{TG_BOT_TOKEN}/sendMessage", data=data)
     try:
-        with urllib.request.urlopen(req, timeout=30) as r:
+        with network(), urllib.request.urlopen(req, timeout=30) as r:
             if r.status == 200:
                 gateway_fail_since = 0.0
             return r.status == 200
     except urllib.error.HTTPError as e:
-        log(f"[ERROR] Telegram HTTP {e.code}: {e.read()[:200]!r}")
+        try:
+            with network():
+                log(f"[ERROR] Telegram HTTP {e.code}: {e.read()[:200]!r}")
+        finally:
+            e.close()
     except Exception as e:  # network: never print the token from the error text
         log(f"[ERROR] Telegram: {type(e).__name__}")
     return False
@@ -378,22 +419,42 @@ def main():
         log("[ERROR] not set:", ", ".join(missing))
         sys.exit(2)
     os.makedirs(STATE_DIR, exist_ok=True)
-    threading.Thread(target=HTTPServer(("0.0.0.0", HEALTH_PORT), Health).serve_forever, daemon=True).start()
+    for sig in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(sig, on_signal)
+    httpd = HTTPServer(("0.0.0.0", HEALTH_PORT), Health)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    pending = []
+    left = lambda: f"; {len(pending)} entries not sent yet will come after the start" if pending else ""
+    try:
+        run(pending)
+    except Stopping as e:
+        log(f"stopped ({e} during a network request){left()}")
+    else:
+        log(f"stopped{left()}")
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+    return 0
 
+
+def run(pending):
+    """The poll loop until STOP. pending - the list of entries not sent yet, shared with main for the stop line."""
     committed = int(START_FROM) if START_FROM else read_cursor()
     while committed is None:
+        if STOP.is_set():
+            return
         try:
             committed = latest_id()
             save_cursor(committed)
             log(f"first start: beginning at activity_id {committed}, old entries are not sent")
         except Exception as e:
             log(f"[WARN] Nextcloud is unreachable: {e}")
-            time.sleep(POLL_SEC)
+            STOP.wait(POLL_SEC)
     log(f"start: cursor {committed}, poll every {POLL_SEC} s, Nextcloud {NC_URL} (Host {NC_HOST or '-'})"
         + (", DRY_RUN" if DRY_RUN else "") + (f", gateway {TV_URL}" if TV_URL and TV_TOKEN else ""))
 
-    fetched, pending, pending_since = committed, [], 0.0
-    while True:
+    fetched, pending_since = committed, 0.0
+    while not STOP.is_set():
         try:
             acts, fetched = fetch_activities(fetched)
             health["last_ok"], health["last_id"] = time.time(), fetched
@@ -408,7 +469,7 @@ def main():
                 if text is None or tg_send(text, sound):
                     health["sent"] += 1 if text else 0
                     log(f"sent: {len(pending)} entries, cursor {fetched}")
-                    pending = []
+                    pending.clear()
                     committed = fetched
                     save_cursor(committed)
             elif not pending and fetched != committed:
@@ -417,8 +478,8 @@ def main():
         except Exception as e:
             health["errors"] += 1
             log(f"[WARN] poll: {type(e).__name__}: {e}")
-        time.sleep(POLL_SEC)
+        STOP.wait(POLL_SEC)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
