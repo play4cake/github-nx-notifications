@@ -21,17 +21,19 @@ test means no image.
 ### Build
 
 ```sh
-podman build --format docker -t localhost/github-nx-notifications:0.1.1 .
+podman build --format docker -t localhost/github-nx-notifications:0.1.2 .
 # or
-docker build -t localhost/github-nx-notifications:0.1.1 .
+docker build -t localhost/github-nx-notifications:0.1.2 .
 ```
 
 `--format docker` keeps the `HEALTHCHECK` instruction (podman's default OCI format drops it).
 
 **Ready image.** Each release is also published to the GitHub Container Registry:
 `ghcr.io/play4cake/github-nx-notifications:<version>` (and `:latest`). No login is needed. To skip the build, pull it
-(`podman pull ghcr.io/play4cake/github-nx-notifications:0.1.1` or `docker pull …`) and use that name instead of
-`localhost/github-nx-notifications:0.1.1` in the commands below.
+(`podman pull ghcr.io/play4cake/github-nx-notifications:0.1.2` or `docker pull …`) and use that name instead of
+`localhost/github-nx-notifications:0.1.2` in the commands below.
+
+**Signed image.** Since 0.1.2 every published image carries a signed build provenance attestation (SLSA): it proves that the image was built by this repository's release workflow from the tagged commit. To check it, run `gh attestation verify oci://ghcr.io/play4cake/github-nx-notifications:0.1.2 --repo play4cake/github-nx-notifications` (GitHub CLI; the image digest is checked against the attestation).
 
 ### Run
 
@@ -39,19 +41,19 @@ docker build -t localhost/github-nx-notifications:0.1.1 .
 # GitHub events -> Telegram
 podman run -d --name github-notify -v ./data:/data:Z \
   -e GITHUB_TOKEN=... -e GITHUB_USER=<you> -e TG_BOT_TOKEN=... -e TG_CHAT_ID=... \
-  localhost/github-nx-notifications:0.1.1 run
+  localhost/github-nx-notifications:0.1.2 run
 
 # metrics for Prometheus on :9887
 podman run -d --name github-exporter -p 127.0.0.1:9887:9887 \
   -e GITHUB_TOKEN=... -e GITHUB_USER=<you> -e STATUS_PORT=9887 \
-  localhost/github-nx-notifications:0.1.1 exporter
+  localhost/github-nx-notifications:0.1.2 exporter
 
 # Nextcloud activity -> Telegram (app password of a Nextcloud user)
 podman run -d --name nextcloud-notify -v ./state:/state:Z \
   -e NC_URL=http://nextcloud -e NC_PUBLIC_URL=https://cloud.example.com -e NC_USER=... -e NC_APP_PASSWORD=... \
   -e TG_BOT_TOKEN=... -e TG_CHAT_ID=... -e UI_LANG=en \
   --health-cmd 'wget -q -O /dev/null http://127.0.0.1:8080/health' \
-  --entrypoint python3 localhost/github-nx-notifications:0.1.1 -I /app/nextcloud/notify.py
+  --entrypoint python3 localhost/github-nx-notifications:0.1.2 -I /app/nextcloud/notify.py
 ```
 
 The image's own healthcheck belongs to github-notify, so nextcloud-notify gets `--health-cmd` (its `/health` answers
@@ -119,7 +121,8 @@ github-notify — это код [play4cake/github-notify](https://github.com/pla
 
 - **Готовый образ:** каждый релиз публикуется в GitHub Container Registry —
   `ghcr.io/play4cake/github-nx-notifications:<версия>` (и `:latest`), входить в реестр не нужно. Чтобы не собирать,
-  скачайте его (`podman pull ghcr.io/play4cake/github-nx-notifications:0.1.1`) и подставьте это имя в команды запуска.
+  скачайте его (`podman pull ghcr.io/play4cake/github-nx-notifications:0.1.2`) и подставьте это имя в команды запуска.
+- **Подпись образа.** Начиная с 0.1.2 у каждого опубликованного образа есть подписанная аттестация происхождения сборки (SLSA): она подтверждает, что образ собран процессом релиза этого репозитория из коммита с тегом. Проверка: `gh attestation verify oci://ghcr.io/play4cake/github-nx-notifications:0.1.2 --repo play4cake/github-nx-notifications` (GitHub CLI; дайджест образа сверяется с аттестацией).
 - **Сборка и запуск** — команды в разделе English. У образа свой healthcheck от github-notify, поэтому для
   nextcloud-notify указан `--health-cmd` (его `/health` отвечает 200, пока опросы проходят).
 - **nextcloud-notify:** язык сообщений — `UI_LANG=ru` (по умолчанию `en`), остальные переменные — в таблице выше.

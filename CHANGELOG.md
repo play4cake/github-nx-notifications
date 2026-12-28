@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- Published images carry a signed build provenance attestation; the README shows how to check it.
+- github-notify: invisible characters are removed from texts with a translate table (same result).
+
 ## 0.1.1
 
 - github-notify 1.4.1: `docker stop` ends the notifier and the exporter in about a second with exit code 0, even
