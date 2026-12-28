@@ -1,0 +1,204 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# p4c-repo-check - daily check of local git repositories -> Telegram.
+# Read-only: git --no-optional-locks (the index is not refreshed), no fetch - "newer on GitHub" is
+# counted against refs/remotes/origin/main as of your last manual fetch.
+#
+# What it looks for (repos are found automatically: the INFRA root, nested .git inside it, STERILE/*/.git):
+#   - uncommitted changes; a nested repo that is not in the root .gitignore;
+#   - extra local branches (other than main/master), a detached HEAD, stash entries;
+#   - main ahead of / behind refs/remotes/origin/main (not pushed / newer on GitHub);
+#   - working ↔ public copy pairs (pair|...): the top version in CHANGELOG.md (or VERSION) differs;
+#   - import checks (check|...): exit code 3 - the copies are stale, any other non-zero code - the check failed.
+# A message is sent only when the summary changes (its sha is kept in STATE_DIR); when everything is clean
+# again after problems, one "all clean" message is sent.
+#
+#   p4c-repo-check           check and send if the summary changed
+#   p4c-repo-check --print   only print the summary (sends and remembers nothing)
+#   p4c-repo-check --force   send even if the summary did not change
+#
+# Sending (the message is Telegram HTML):
+#   SEND_CMD set      - the message is piped to this command (stdin), e.g. your own alert gateway client;
+#   otherwise         - straight to the Telegram Bot API with TG_BOT_TOKEN and TG_CHAT_ID. They are read from
+#                       the environment or from the env file REPO_CHECK_ENV (the systemd unit passes
+#                       /etc/p4c-repo-check/telegram.env via LoadCredential). Nothing configured - the summary
+#                       is only printed.
+# Variables: P4C_REPO_CHECK_CONF, P4C_REPO_CHECK_STATE, P4C_REPO_CHECK_HOST, REPO_CHECK_ENV, SEND_CMD,
+#            TG_BOT_TOKEN, TG_CHAT_ID, TG_API (https://api.telegram.org)
+# Exit codes: 0 - ok (problems are not an error), 2 - configuration error.
+# ==============================================================================
+set -uo pipefail
+VERSION="0.1.0"
+CONF="${P4C_REPO_CHECK_CONF:-/etc/p4c-repo-check/repos.conf}"
+STATE_DIR="${P4C_REPO_CHECK_STATE:-${STATE_DIRECTORY:-/var/lib/p4c-repo-check}}"
+HOST_NAME="${P4C_REPO_CHECK_HOST:-$(hostname -s)}"
+MAX_LINES=40
+PRINT=0 FORCE=0
+for a in "$@"; do
+  case "$a" in
+    --print) PRINT=1 ;;
+    --force) FORCE=1 ;;
+    --version) echo "p4c-repo-check ${VERSION}"; exit 0 ;;
+    -h|--help) sed -n '2,29p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "unknown option: $a" >&2; exit 2 ;;
+  esac
+done
+
+die() { echo "p4c-repo-check: $*" >&2; exit 2; }
+[[ -r "$CONF" ]] || die "no config $CONF"
+
+INFRA="" STERILE=""
+pairs=() checks=() skips=()
+while IFS= read -r line || [[ -n "$line" ]]; do
+  [[ "$line" =~ ^[[:space:]]*(#|$) ]] && continue
+  case "$line" in
+    INFRA=*)   INFRA="${line#INFRA=}" ;;
+    STERILE=*) STERILE="${line#STERILE=}" ;;
+    pair\|*)   pairs+=("${line#pair|}") ;;
+    check\|*)  checks+=("${line#check|}") ;;
+    skip\|*)   skips+=("${line#skip|}") ;;
+    *) die "unknown line in $CONF: $line" ;;
+  esac
+done < "$CONF"
+[[ -d "$INFRA" ]] || die "INFRA is not a directory: '$INFRA' (disk not mounted?)"
+
+problems=()
+add() { problems+=("$*"); }
+label() {  # short repo name for the message
+  local r="$1"
+  if [[ "$r" == "$INFRA" ]]; then echo "infra"
+  elif [[ "$r" == "$INFRA"/* ]]; then echo "infra/${r#"$INFRA"/}"
+  elif [[ -n "$STERILE" && "$r" == "$STERILE"/* ]]; then echo "public/${r#"$STERILE"/}"
+  else echo "$r"; fi
+}
+skipped() { local s; for s in "${skips[@]}"; do [[ "$(label "$1")" == "$s" ]] && return 0; done; return 1; }
+
+# --- 1. repos: discovery --------------------------------------------------------------------------
+mapfile -t repos < <(
+  { [[ -e "$INFRA/.git" ]] && printf '%s\n' "$INFRA"
+    find "$INFRA" -mindepth 2 -maxdepth 6 \( -name node_modules -o -name .venv -o -name __pycache__ \) -prune \
+         -o -name .git -print 2>/dev/null | sed 's|/\.git$||'
+    if [[ -n "$STERILE" && -d "$STERILE" ]]; then
+      for d in "$STERILE"/*/; do [[ -e "$d.git" ]] && printf '%s\n' "${d%/}"; done
+    fi
+  } | sort -u)
+
+# --- 2. repos: state ------------------------------------------------------------------------------
+for r in "${repos[@]}"; do
+  skipped "$r" && continue
+  lbl="$(label "$r")"
+  g() { git -C "$r" --no-optional-locks "$@"; }
+  if ! st="$(g status --porcelain=v1 2>&1)"; then add "$lbl: git status failed"; continue; fi
+  nested=() other=0
+  while IFS= read -r l; do
+    [[ -z "$l" ]] && continue
+    p="${l:3}"
+    if [[ "${l:0:2}" == "??" && "$p" == */ && -e "$r/${p}.git" ]]; then nested+=("${p%/}"); else other=$((other + 1)); fi
+  done <<< "$st"
+  (( other )) && add "$lbl: uncommitted files: $other"
+  (( ${#nested[@]} )) && add "$lbl: nested repo not in .gitignore: ${nested[*]}"
+  br="$(g for-each-ref refs/heads --format='%(refname:short)' | grep -vxE 'main|master' | tr '\n' ' ')"
+  [[ -n "$br" ]] && add "$lbl: extra branches: ${br% }"
+  g symbolic-ref -q HEAD >/dev/null || add "$lbl: detached HEAD"
+  ns="$(g stash list 2>/dev/null | wc -l)"
+  (( ns )) && add "$lbl: stash: $ns"
+  if g rev-parse -q --verify refs/remotes/origin/main >/dev/null && g rev-parse -q --verify refs/heads/main >/dev/null; then
+    read -r ahead behind < <(g rev-list --left-right --count main...origin/main 2>/dev/null || echo "0 0")
+    (( ahead )) && add "$lbl: main is $ahead ahead of origin/main (not pushed)"
+    (( behind )) && add "$lbl: main is $behind behind origin/main (newer on GitHub, as of the last fetch)"
+  fi
+done
+
+# --- 3. working ↔ public copy pairs ----------------------------------------------------------------
+top_version() {
+  local d="$1" v=""
+  [[ -f "$d/CHANGELOG.md" ]] && v="$(grep -m1 -E '^## ' "$d/CHANGELOG.md" | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -1)"
+  [[ -z "$v" && -f "$d/VERSION" ]] && v="$(grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' "$d/VERSION" | head -1)"
+  printf '%s' "$v"
+}
+for p in "${pairs[@]}"; do
+  IFS='|' read -r i s <<< "$p"
+  if [[ ! -d "$INFRA/$i" || ! -d "$STERILE/$s" ]]; then add "pair $i ↔ $s: directory missing"; continue; fi
+  vi="$(top_version "$INFRA/$i")" vs="$(top_version "$STERILE/$s")"
+  [[ -n "$vi" && -n "$vs" && "$vi" != "$vs" ]] && add "public/$s: version $vs, infra/$i has $vi"
+done
+
+# --- 4. import checks -----------------------------------------------------------------------------
+for c in "${checks[@]}"; do
+  IFS='|' read -r name cmd <<< "$c"
+  (cd "$INFRA" && timeout 300 bash -c "$cmd") >/dev/null 2>&1
+  rc=$?
+  case "$rc" in
+    0) ;;
+    3) add "import $name: copies are stale - update: ${cmd% --check}, then commit" ;;
+    *) add "import $name: check failed (code $rc)" ;;
+  esac
+done
+
+# --- 5. summary and sending -----------------------------------------------------------------------
+summary="$( (( ${#problems[@]} )) && printf '%s\n' "${problems[@]}" | sort )"
+n=${#problems[@]}
+if (( PRINT )); then
+  echo "p4c-repo-check ${VERSION}: repos ${#repos[@]}, pairs ${#pairs[@]}, checks ${#checks[@]}, problems ${n}"
+  [[ -n "$summary" ]] && printf '%s\n' "$summary" | sed 's/^/  • /'
+  exit 0
+fi
+
+# Telegram settings from an env file (KEY=VALUE lines; the file is parsed, not sourced).
+env_file="${REPO_CHECK_ENV:-${CREDENTIALS_DIRECTORY:+$CREDENTIALS_DIRECTORY/telegram.env}}"
+if [[ -n "$env_file" && -r "$env_file" ]]; then
+  while IFS='=' read -r k v; do
+    v="${v%$'\r'}"; v="${v#\"}"; v="${v%\"}"
+    case "$k" in
+      TG_BOT_TOKEN) [[ -z "${TG_BOT_TOKEN:-}" ]] && TG_BOT_TOKEN="$v" ;;
+      TG_CHAT_ID)   [[ -z "${TG_CHAT_ID:-}" ]] && TG_CHAT_ID="$v" ;;
+    esac
+  done < "$env_file"
+fi
+send() {  # stdin: the message (Telegram HTML); 0 - sent
+  local text; text="$(cat)"
+  if [[ -n "${SEND_CMD:-}" ]]; then
+    printf '%s\n' "$text" | bash -c "$SEND_CMD"
+    return
+  fi
+  if [[ -z "${TG_BOT_TOKEN:-}" || -z "${TG_CHAT_ID:-}" ]]; then
+    echo "p4c-repo-check: neither SEND_CMD nor TG_BOT_TOKEN/TG_CHAT_ID is set - not sent" >&2
+    return 1
+  fi
+  local code
+  # the token goes into the URL via a config on stdin, so it never shows up in the process list
+  code="$(printf 'url = "%s/bot%s/sendMessage"\n' "${TG_API:-https://api.telegram.org}" "$TG_BOT_TOKEN" \
+    | curl -sS -o /dev/null -w '%{http_code}' --max-time 30 -K - \
+        --data-urlencode "chat_id=${TG_CHAT_ID}" --data-urlencode "text=${text}" \
+        --data-urlencode "parse_mode=HTML" --data-urlencode "disable_web_page_preview=true" \
+        --data-urlencode "disable_notification=true" 2>/dev/null)"
+  [[ "$code" == 200 ]] || { echo "p4c-repo-check: Telegram answered HTTP ${code:-none}" >&2; return 1; }
+}
+
+esc() { sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }
+mkdir -p "$STATE_DIR"
+sha="$(printf '%s' "$summary" | sha256sum | cut -c1-64)"
+prev="$(cat "$STATE_DIR/last.sha" 2>/dev/null || true)"
+prev_n="$(cat "$STATE_DIR/last.count" 2>/dev/null || echo 0)"
+
+if [[ "$sha" == "$prev" && "$FORCE" != 1 ]]; then
+  echo "summary unchanged (problems: ${n}) - not sending"; exit 0
+fi
+if (( n == 0 )); then
+  if [[ -z "$prev" || "$prev_n" == 0 ]] && (( ! FORCE )); then
+    echo "all clean - nothing to send"
+  else
+    printf '✅ <b>Repositories on %s</b>: all clean (problems before: %s)\n' "$(printf '%s' "$HOST_NAME" | esc)" "$prev_n" \
+      | send || { echo "the message was not sent; will retry on the next run" >&2; exit 0; }
+  fi
+else
+  body="$(printf '%s\n' "$summary" | head -n "$MAX_LINES" | esc | sed 's/^/• /')"
+  (( n > MAX_LINES )) && body+=$'\n'"…and $((n - MAX_LINES)) more"
+  printf '🗂 <b>Repositories on %s</b>: %s problem(s)\n%s\n<i>p4c-repo-check --print - details</i>\n' \
+    "$(printf '%s' "$HOST_NAME" | esc)" "$n" "$body" \
+    | send || { echo "the message was not sent; will retry on the next run" >&2; exit 0; }
+fi
+printf '%s' "$sha" > "$STATE_DIR/last.sha"
+printf '%s' "$n" > "$STATE_DIR/last.count"
+printf '%s\n' "$summary" > "$STATE_DIR/last.txt"
+echo "sent: problems ${n}"

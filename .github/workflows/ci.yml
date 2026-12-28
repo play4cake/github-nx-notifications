@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: github-notify tests with a fake GitHub and Telegram
+        working-directory: src
+        run: python3 -W error::ResourceWarning -m unittest discover -s tests -t .
+
+      - name: nextcloud-notify tests
+        run: python3 -W error::ResourceWarning -m unittest discover -s tests_nx -t .
+
+      - name: repo-check on fake repositories and a fake Telegram
+        run: bash repo-check/tests/test-repo-check.sh repo-check/p4c-repo-check "$RUNNER_TEMP/repo-check"
+
+      - name: ShellCheck
+        run: shellcheck repo-check/p4c-repo-check repo-check/install.sh repo-check/tests/*.sh
+
+      - name: The image builds (the tests of both services run inside)
+        run: |
+          docker build -q -t nx-test .
+          docker run --rm nx-test --help >/dev/null
+          docker run --rm --entrypoint python3 nx-test -c "import ast; ast.parse(open('/app/nextcloud/notify.py').read())"
