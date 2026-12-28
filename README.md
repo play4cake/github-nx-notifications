@@ -28,6 +28,11 @@ docker build -t localhost/github-nx-notifications:0.1.1 .
 
 `--format docker` keeps the `HEALTHCHECK` instruction (podman's default OCI format drops it).
 
+**Ready image.** Each release is also published to the GitHub Container Registry:
+`ghcr.io/play4cake/github-nx-notifications:<version>` (and `:latest`). No login is needed. To skip the build, pull it
+(`podman pull ghcr.io/play4cake/github-nx-notifications:0.1.1` or `docker pull …`) and use that name instead of
+`localhost/github-nx-notifications:0.1.1` in the commands below.
+
 ### Run
 
 ```sh
@@ -112,6 +117,9 @@ bash repo-check/tests/test-repo-check.sh repo-check/p4c-repo-check "$(mktemp -d)
 github-notify — это код [play4cake/github-notify](https://github.com/play4cake/github-notify) 1.4.1, все его настройки
 описаны там. Только стандартная библиотека Python / Bash. Все тесты идут при сборке: упал тест — образа нет.
 
+- **Готовый образ:** каждый релиз публикуется в GitHub Container Registry —
+  `ghcr.io/play4cake/github-nx-notifications:<версия>` (и `:latest`), входить в реестр не нужно. Чтобы не собирать,
+  скачайте его (`podman pull ghcr.io/play4cake/github-nx-notifications:0.1.1`) и подставьте это имя в команды запуска.
 - **Сборка и запуск** — команды в разделе English. У образа свой healthcheck от github-notify, поэтому для
   nextcloud-notify указан `--health-cmd` (его `/health` отвечает 200, пока опросы проходят).
 - **nextcloud-notify:** язык сообщений — `UI_LANG=ru` (по умолчанию `en`), остальные переменные — в таблице выше.

@@ -8,6 +8,8 @@
 - nextcloud-notify stops on SIGTERM and SIGINT at once (before, PID 1 of the container ignored SIGTERM and got
   SIGKILL after the stop timeout). A batch that was not sent comes after the start.
 - A test of the stop of nextcloud-notify (in the pause between polls and during a hanging request).
+- Release images in the GitHub Container Registry: `ghcr.io/play4cake/github-nx-notifications:<version>` and
+  `:latest` (workflow `image.yml`; the tests run inside the build, the layers are checked for secrets).
 
 ## 0.1.0
 
