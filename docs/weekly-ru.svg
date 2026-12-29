@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="518" viewBox="0 0 760 518">
+  <!-- Illustration: the weekly summary of github-notify 1.4.1 (ru), made by render.weekly() from made-up data -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#120f26"/><stop offset="0.6" stop-color="#1a1538"/><stop offset="1" stop-color="#241d4d"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2157"/><stop offset="1" stop-color="#211a47"/>
+    </linearGradient>
+    <linearGradient id="blk" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#30276a"/><stop offset="1" stop-color="#2a2159"/>
+    </linearGradient>
+    <linearGradient id="spool" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4a3a2a"/><stop offset="1" stop-color="#33284f"/>
+    </linearGradient>
+    <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a2b45"/><stop offset="1" stop-color="#2b1d4a"/>
+    </linearGradient>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4aa8ff"/><stop offset="1" stop-color="#9a5be0"/>
+    </linearGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="13" cy="13" r="1.1" fill="#b9a8ff" opacity="0.12"/>
+    </pattern>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+    <marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#7cc4ff"/></marker>
+    <marker id="aO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#ffb84d"/></marker>
+    <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#5ee6a0"/></marker>
+    <marker id="aV" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#c49bff"/></marker>
+    <marker id="aT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#26a5e4"/></marker>
+    <marker id="aR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#ff6f7d"/></marker>
+  </defs>
+  <rect width="760" height="518" rx="16" fill="url(#bg)"/>
+  <rect y="64" width="760" height="438" fill="url(#dots)"/>
+  <g font-family="DejaVu Sans, Noto Sans, sans-serif">
+  <path d="M0 16 A16 16 0 0 1 16 0 H744 A16 16 0 0 1 760 16 V64 H0 Z" fill="#261e50"/><rect y="63" width="760" height="1" fill="#3a3170"/>
+  <path d="M22 32 L30 24 M22 32 L30 40" stroke="#c8bdf2" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="62" cy="32" r="20" fill="url(#hdr)"/><g transform="translate(62 32)"><g fill="none" stroke="#ffffff" stroke-width="2"><circle cx="-5" cy="-7" r="2.6"/><circle cx="-5" cy="7" r="2.6"/><circle cx="6" cy="-4" r="2.6"/><path d="M-5 -4.4 V4.4 M6 -1.4 C6 3 -5 1 -5 4.4"/></g></g>
+  <text x="94" y="28" font-size="17" fill="#ffffff" font-weight="bold">GitHub</text>
+  <text x="94" y="49" font-size="13" fill="#a99be0">2 участника</text>
+  <circle cx="686" cy="30" r="7" fill="none" stroke="#c8bdf2" stroke-width="2"/><path d="M691 35 L697 41" stroke="#c8bdf2" stroke-width="2.2" stroke-linecap="round"/>
+  <g fill="#c8bdf2"><circle cx="730" cy="24" r="2.2"/><circle cx="730" cy="32" r="2.2"/><circle cx="730" cy="40" r="2.2"/></g>
+  <rect x="330.0" y="76" width="100" height="22" rx="11" fill="#231b4a" opacity="0.9"/>
+  <text x="380" y="91.5" font-size="12" fill="#c8bdf2" text-anchor="middle">Воскресенье</text>
+  <rect x="72" y="106" width="664" height="351" rx="14" fill="url(#card)" stroke="#3a3170" filter="url(#sh)"/>
+  <rect x="82" y="120" width="3.5" height="323" rx="1.75" fill="#7cc4ff"/>
+  <rect x="72" y="462" width="664" height="34" rx="9" fill="#3a3170" fill-opacity="0.75" stroke="#4a4088"/>
+  <circle cx="44" cy="478" r="16" fill="url(#hdr)"/><g transform="translate(44 478) scale(0.8)"><g fill="none" stroke="#ffffff" stroke-width="2"><circle cx="-5" cy="-7" r="2.6"/><circle cx="-5" cy="7" r="2.6"/><circle cx="6" cy="-4" r="2.6"/><path d="M-5 -4.4 V4.4 M6 -1.4 C6 3 -5 1 -5 4.4"/></g></g>
+  <text x="94" y="128" font-size="13" font-weight="bold" fill="#7cc4ff">github bot</text>
+  <text x="94" y="152" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">📊</tspan> </tspan><tspan fill="#ffffff" font-weight="bold">GitHub за неделю</tspan><tspan fill="#f1eeff"> · 20.12–27.12</tspan></text>
+  <text x="94" y="183" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🟣</tspan> Влито ваших PR: </tspan><tspan fill="#ffffff" font-weight="bold">9</tspan><tspan fill="#f1eeff"> · открыто 11</tspan></text>
+  <text x="94" y="205" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">📥</tspan> PR от других в ваши репозитории: 2</tspan></text>
+  <text x="94" y="227" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🐞</tspan> Issues: открыто 3 · закрыто 4</tspan></text>
+  <text x="94" y="249" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">⭐</tspan> звёзды +7 · <tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🍴</tspan> форки +1 · <tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">👥</tspan> подписчики +2</tspan></text>
+  <text x="94" y="271" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">💬</tspan> Комментарии: 13 (от других 5) · <tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">👀</tspan> ревью 2</tspan></text>
+  <text x="94" y="293" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">⬆️</tspan> Push: 17 · <tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🏷</tspan> релизы 1</tspan></text>
+  <text x="94" y="315" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">❌</tspan> Упавших запусков CI: 2</tspan></text>
+  <text x="94" y="337" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🟩</tspan> Вклад за неделю: </tspan><tspan fill="#ffffff" font-weight="bold">46</tspan><tspan fill="#f1eeff"> (коммиты 31 · PR 11 · issues 1 · ревью 3)</tspan></text>
+  <text x="94" y="359" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🔥</tspan> Активнее всего: demo (34), dotfiles (9), site (4)</tspan></text>
+  <text x="94" y="390" font-size="15" xml:space="preserve"><tspan fill="#ffffff" font-weight="bold">Всего:</tspan><tspan fill="#f1eeff"> <tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🟣</tspan> влито PR 78 · <tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">⭐</tspan> 125 · <tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">👥</tspan> 43 · <tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🟩</tspan> вклад за год 812</tspan></text>
+  <text x="94" y="412" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🦈</tspan> Pull Shark x3: 78/128 - ещё 50</tspan></text>
+  <text x="94" y="443" font-size="15" xml:space="preserve"><tspan fill="#a99be0" font-style="italic" font-size="14"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🖥</tspan> server-1 · github-notify</tspan></text>
+  <text x="722" y="445" font-size="12" fill="#8f84c4" text-anchor="end">12:00</text>
+  <text x="404" y="484" font-size="14" fill="#e6e1ff" font-weight="bold" text-anchor="middle">Профиль на GitHub</text>
+  <path d="M720 476 L726 470 M721 470 H726 V475" stroke="#c8bdf2" stroke-width="1.5" fill="none"/>
+  </g>
+</svg>

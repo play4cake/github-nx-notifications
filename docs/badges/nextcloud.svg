@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="91" height="20" viewBox="0 0 91 20" role="img" aria-label="Nextcloud activity">
+  <title>Nextcloud activity</title>
+  <rect width="22" height="20" fill="#231b4a"/>
+  <rect x="22" width="69" height="20" fill="#0082C9"/>
+  <g transform="translate(11 9.5) scale(0.72)"><path d="M-7 6 A4.6 4.6 0 0 1 -7 -3 A6.4 6.4 0 0 1 5 -4 A5 5 0 0 1 6 6 Z" fill="#ffffff"/></g>
+  <text x="56.5" y="14" font-family="DejaVu Sans, Verdana, Noto Sans, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle" textLength="55" lengthAdjust="spacingAndGlyphs">Nextcloud</text>
+</svg>

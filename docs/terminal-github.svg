@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="501" viewBox="0 0 980 501">
+  <!-- Animated terminal: github-notify 1.4.1 from image 0.1.2. Lines as in src/github_notify/service.py, made-up data. With prefers-reduced-motion everything is shown at once -->
+  <style>
+    .s { animation-duration: 16s; animation-timing-function: steps(1, end); animation-iteration-count: infinite; animation-fill-mode: both; }
+    .s1 { animation-name: k1; }
+    @keyframes k1 { 0% { opacity: 0; } 2.0% { opacity: 1; } 97% { opacity: 0; } }
+    .s2 { animation-name: k2; }
+    @keyframes k2 { 0% { opacity: 0; } 14.0% { opacity: 1; } 97% { opacity: 0; } }
+    .s3 { animation-name: k3; }
+    @keyframes k3 { 0% { opacity: 0; } 22.7% { opacity: 1; } 97% { opacity: 0; } }
+    .s4 { animation-name: k4; }
+    @keyframes k4 { 0% { opacity: 0; } 34.6% { opacity: 1; } 97% { opacity: 0; } }
+    .s5 { animation-name: k5; }
+    @keyframes k5 { 0% { opacity: 0; } 46.6% { opacity: 1; } 97% { opacity: 0; } }
+    .s6 { animation-name: k6; }
+    @keyframes k6 { 0% { opacity: 0; } 55.3% { opacity: 1; } 97% { opacity: 0; } }
+    .s7 { animation-name: k7; }
+    @keyframes k7 { 0% { opacity: 0; } 67.3% { opacity: 1; } 97% { opacity: 0; } }
+    .s8 { animation-name: k8; }
+    @keyframes k8 { 0% { opacity: 0; } 76.0% { opacity: 1; } 97% { opacity: 0; } }
+    .blink { animation: blink 1s steps(1, end) infinite; }
+    @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .s, .blink { animation: none !important; opacity: 1 !important; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#120f26"/><stop offset="0.6" stop-color="#1a1538"/><stop offset="1" stop-color="#241d4d"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2157"/><stop offset="1" stop-color="#211a47"/>
+    </linearGradient>
+    <linearGradient id="blk" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#30276a"/><stop offset="1" stop-color="#2a2159"/>
+    </linearGradient>
+    <linearGradient id="spool" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4a3a2a"/><stop offset="1" stop-color="#33284f"/>
+    </linearGradient>
+    <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a2b45"/><stop offset="1" stop-color="#2b1d4a"/>
+    </linearGradient>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4aa8ff"/><stop offset="1" stop-color="#9a5be0"/>
+    </linearGradient>
+    <pattern id="dots" width="40" height="40" patternUnits="userSpaceOnUse">
+      <circle cx="20" cy="20" r="1.2" fill="#b9a8ff" opacity="0.12"/>
+    </pattern>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+    <marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#7cc4ff"/></marker>
+    <marker id="aO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#ffb84d"/></marker>
+    <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#5ee6a0"/></marker>
+    <marker id="aV" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#c49bff"/></marker>
+    <marker id="aT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#26a5e4"/></marker>
+    <marker id="aR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#ff6f7d"/></marker>
+  </defs>
+  <rect width="980" height="501" rx="16" fill="url(#bg)"/>
+  <rect x="12" y="12" width="956" height="477" rx="12" fill="#0d0b1c" stroke="#3a3170" filter="url(#sh)"/>
+  <path d="M12 24 A12 12 0 0 1 24 12 H956 A12 12 0 0 1 968 24 V46 H12 Z" fill="#261e50"/>
+  <circle cx="34" cy="29" r="6" fill="#ff6f7d"/><circle cx="54" cy="29" r="6" fill="#ffb84d"/><circle cx="74" cy="29" r="6" fill="#5ee6a0"/>
+  <text x="490" y="34" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="13" fill="#c8bdf2" text-anchor="middle">server-1 — github-notify: check, start, the first pass</text>
+  <g font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" font-size="13" fill="#e6e1ff">
+  <g class="s s1">
+    <text x="26" y="74" xml:space="preserve"><tspan fill="#5ee6a0">$</tspan> podman run --rm -e GITHUB_USER=octocat -e TG_BOT_TOKEN -e TG_CHAT_ID -e HOST_LABEL=server-1 \</text>
+    <text x="26" y="93" xml:space="preserve">    ghcr.io/play4cake/github-nx-notifications:0.1.2 send-test</text>
+  </g>
+  <g class="s s2">
+    <text x="26" y="112" xml:space="preserve"><tspan fill="#5ee6a0">sent to Telegram by the bot</tspan></text>
+  </g>
+  <g class="s s3">
+    <text x="26" y="142" xml:space="preserve"><tspan fill="#5ee6a0">$</tspan> podman run -d --name github-notify -v ./data:/data:Z -e GITHUB_USER=octocat -e GITHUB_TOKEN \</text>
+    <text x="26" y="161" xml:space="preserve">    -e TG_BOT_TOKEN -e TG_CHAT_ID ghcr.io/play4cake/github-nx-notifications:0.1.2 run &gt;/dev/null</text>
+  </g>
+  <g class="s s4">
+    <text x="26" y="191" xml:space="preserve"><tspan fill="#5ee6a0">$</tspan> podman logs github-notify</text>
+  </g>
+  <g class="s s5">
+    <text x="26" y="210" xml:space="preserve"><tspan fill="#7cc4ff">INFO</tspan> github-notify 1.4.1 started: user octocat, every 60 s, GitHub token: yes, own activity: quiet,</text>
+    <text x="26" y="229" xml:space="preserve">     ignored: github-actions[bot], CI on, alerts on, followers on</text>
+    <text x="26" y="248" xml:space="preserve"><tspan fill="#7cc4ff">INFO</tspan> first start: 3 repositories. Old events are remembered without messages</text>
+    <text x="26" y="267" xml:space="preserve"><tspan fill="#7cc4ff">INFO</tspan> octocat/demo: 42 old events remembered, only new ones will be sent</text>
+    <text x="26" y="286" xml:space="preserve"><tspan fill="#7cc4ff">INFO</tspan> octocat/dotfiles: 7 old events remembered, only new ones will be sent</text>
+    <text x="26" y="305" xml:space="preserve"><tspan fill="#7cc4ff">INFO</tspan> octocat/site: 11 old events remembered, only new ones will be sent</text>
+    <text x="26" y="324" xml:space="preserve"><tspan fill="#7cc4ff">INFO</tspan> weekly summary: the starting point is remembered, the first summary comes on Sun 12:00</text>
+    <text x="26" y="343" xml:space="preserve"><tspan fill="#7cc4ff">INFO</tspan> <tspan fill="#5ee6a0">sent</tspan> [startup] (no sound) <tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🟢</tspan> github-notify started · Watching repositories of octocat: 3</text>
+  </g>
+  <g class="s s6">
+    <text x="26" y="373" xml:space="preserve"><tspan fill="#5ee6a0">$</tspan> podman logs --since 5h github-notify | grep sent      <tspan fill="#8f84c4"># the next day</tspan></text>
+  </g>
+  <g class="s s7">
+    <text x="26" y="392" xml:space="preserve"><tspan fill="#7cc4ff">INFO</tspan> <tspan fill="#5ee6a0">sent</tspan> [IssuesEvent] <tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🐞</tspan> New issue · octocat/demo · #12</text>
+    <text x="26" y="411" xml:space="preserve"><tspan fill="#7cc4ff">INFO</tspan> <tspan fill="#5ee6a0">sent</tspan> [PullRequestEvent] <tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🟣</tspan> PR merged · octocat/demo · #15</text>
+    <text x="26" y="430" xml:space="preserve"><tspan fill="#7cc4ff">INFO</tspan> <tspan fill="#5ee6a0">sent</tspan> [ci] <tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">❌</tspan> CI failed · octocat/demo · CI</text>
+    <text x="26" y="449" xml:space="preserve"><tspan fill="#7cc4ff">INFO</tspan> <tspan fill="#5ee6a0">sent</tspan> [alert] <tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🟠</tspan> Dependabot: vulnerability · octocat/demo · high</text>
+  </g>
+  <g class="s s8"><text x="26" y="479" fill="#5ee6a0">$</text><rect class="blink" x="42" y="468" width="8" height="15" fill="#e6e1ff"/></g>
+  </g>
+</svg>

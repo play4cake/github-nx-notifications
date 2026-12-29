@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="1109" viewBox="0 0 760 1109">
+  <!-- Illustration: cards of github-notify 1.4.1 (ru), made by src/github_notify/render.py and texts.py from made-up data -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#120f26"/><stop offset="0.6" stop-color="#1a1538"/><stop offset="1" stop-color="#241d4d"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2157"/><stop offset="1" stop-color="#211a47"/>
+    </linearGradient>
+    <linearGradient id="blk" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#30276a"/><stop offset="1" stop-color="#2a2159"/>
+    </linearGradient>
+    <linearGradient id="spool" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4a3a2a"/><stop offset="1" stop-color="#33284f"/>
+    </linearGradient>
+    <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a2b45"/><stop offset="1" stop-color="#2b1d4a"/>
+    </linearGradient>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4aa8ff"/><stop offset="1" stop-color="#9a5be0"/>
+    </linearGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="13" cy="13" r="1.1" fill="#b9a8ff" opacity="0.12"/>
+    </pattern>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+    <marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#7cc4ff"/></marker>
+    <marker id="aO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#ffb84d"/></marker>
+    <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#5ee6a0"/></marker>
+    <marker id="aV" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#c49bff"/></marker>
+    <marker id="aT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#26a5e4"/></marker>
+    <marker id="aR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#ff6f7d"/></marker>
+  </defs>
+  <rect width="760" height="1109" rx="16" fill="url(#bg)"/>
+  <rect y="64" width="760" height="1029" fill="url(#dots)"/>
+  <g font-family="DejaVu Sans, Noto Sans, sans-serif">
+  <path d="M0 16 A16 16 0 0 1 16 0 H744 A16 16 0 0 1 760 16 V64 H0 Z" fill="#261e50"/><rect y="63" width="760" height="1" fill="#3a3170"/>
+  <path d="M22 32 L30 24 M22 32 L30 40" stroke="#c8bdf2" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="62" cy="32" r="20" fill="url(#hdr)"/><g transform="translate(62 32)"><g fill="none" stroke="#ffffff" stroke-width="2"><circle cx="-5" cy="-7" r="2.6"/><circle cx="-5" cy="7" r="2.6"/><circle cx="6" cy="-4" r="2.6"/><path d="M-5 -4.4 V4.4 M6 -1.4 C6 3 -5 1 -5 4.4"/></g></g>
+  <text x="94" y="28" font-size="17" fill="#ffffff" font-weight="bold">GitHub</text>
+  <text x="94" y="49" font-size="13" fill="#a99be0">2 участника</text>
+  <circle cx="686" cy="30" r="7" fill="none" stroke="#c8bdf2" stroke-width="2"/><path d="M691 35 L697 41" stroke="#c8bdf2" stroke-width="2.2" stroke-linecap="round"/>
+  <g fill="#c8bdf2"><circle cx="730" cy="24" r="2.2"/><circle cx="730" cy="32" r="2.2"/><circle cx="730" cy="40" r="2.2"/></g>
+  <rect x="330.0" y="76" width="100" height="22" rx="11" fill="#231b4a" opacity="0.9"/>
+  <text x="380" y="91.5" font-size="12" fill="#c8bdf2" text-anchor="middle">Сегодня</text>
+  <rect x="72" y="106" width="664" height="219" rx="14" fill="url(#card)" stroke="#3a3170" filter="url(#sh)"/>
+  <rect x="82" y="120" width="3.5" height="191" rx="1.75" fill="#7cc4ff"/>
+  <rect x="72" y="330" width="664" height="34" rx="9" fill="#3a3170" fill-opacity="0.75" stroke="#4a4088"/>
+  <circle cx="44" cy="346" r="16" fill="url(#hdr)"/><g transform="translate(44 346) scale(0.8)"><g fill="none" stroke="#ffffff" stroke-width="2"><circle cx="-5" cy="-7" r="2.6"/><circle cx="-5" cy="7" r="2.6"/><circle cx="6" cy="-4" r="2.6"/><path d="M-5 -4.4 V4.4 M6 -1.4 C6 3 -5 1 -5 4.4"/></g></g>
+  <rect x="72" y="378" width="664" height="188" rx="14" fill="url(#card)" stroke="#3a3170" filter="url(#sh)"/>
+  <rect x="82" y="392" width="3.5" height="160" rx="1.75" fill="#c49bff"/>
+  <rect x="72" y="571" width="664" height="34" rx="9" fill="#3a3170" fill-opacity="0.75" stroke="#4a4088"/>
+  <circle cx="44" cy="587" r="16" fill="url(#hdr)"/><g transform="translate(44 587) scale(0.8)"><g fill="none" stroke="#ffffff" stroke-width="2"><circle cx="-5" cy="-7" r="2.6"/><circle cx="-5" cy="7" r="2.6"/><circle cx="6" cy="-4" r="2.6"/><path d="M-5 -4.4 V4.4 M6 -1.4 C6 3 -5 1 -5 4.4"/></g></g>
+  <rect x="72" y="619" width="664" height="188" rx="14" fill="url(#card)" stroke="#3a3170" filter="url(#sh)"/>
+  <rect x="82" y="633" width="3.5" height="160" rx="1.75" fill="#ff6f7d"/>
+  <rect x="72" y="812" width="664" height="34" rx="9" fill="#3a3170" fill-opacity="0.75" stroke="#4a4088"/>
+  <circle cx="44" cy="828" r="16" fill="url(#hdr)"/><g transform="translate(44 828) scale(0.8)"><g fill="none" stroke="#ffffff" stroke-width="2"><circle cx="-5" cy="-7" r="2.6"/><circle cx="-5" cy="7" r="2.6"/><circle cx="6" cy="-4" r="2.6"/><path d="M-5 -4.4 V4.4 M6 -1.4 C6 3 -5 1 -5 4.4"/></g></g>
+  <rect x="72" y="860" width="664" height="188" rx="14" fill="url(#card)" stroke="#3a3170" filter="url(#sh)"/>
+  <rect x="82" y="874" width="3.5" height="160" rx="1.75" fill="#ffb84d"/>
+  <rect x="72" y="1053" width="664" height="34" rx="9" fill="#3a3170" fill-opacity="0.75" stroke="#4a4088"/>
+  <circle cx="44" cy="1069" r="16" fill="url(#hdr)"/><g transform="translate(44 1069) scale(0.8)"><g fill="none" stroke="#ffffff" stroke-width="2"><circle cx="-5" cy="-7" r="2.6"/><circle cx="-5" cy="7" r="2.6"/><circle cx="6" cy="-4" r="2.6"/><path d="M-5 -4.4 V4.4 M6 -1.4 C6 3 -5 1 -5 4.4"/></g></g>
+  <text x="94" y="128" font-size="13" font-weight="bold" fill="#7cc4ff">github bot</text>
+  <text x="94" y="152" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🐞</tspan> </tspan><tspan fill="#ffffff" font-weight="bold">Новый issue</tspan></text>
+  <text x="94" y="174" font-size="15" xml:space="preserve"><tspan fill="#7cc4ff">octocat/demo</tspan><tspan fill="#f1eeff"> · #12</tspan></text>
+  <text x="94" y="205" font-size="15" xml:space="preserve"><tspan fill="#ffffff" font-weight="bold">Timer does not start after a reboot</tspan></text>
+  <text x="94" y="227" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">👤</tspan> </tspan><tspan fill="#7cc4ff">alice</tspan></text>
+  <text x="110" y="254" font-size="15" xml:space="preserve"><tspan fill="#f1eeff">Version 1.4.0, Debian 13. systemctl list-timers shows nothing until I start the </tspan></text>
+  <text x="110" y="276" font-size="15" xml:space="preserve"><tspan fill="#f1eeff">service by hand.</tspan></text>
+  <rect x="94" y="238" width="626" height="46" rx="5" fill="#7cc4ff" fill-opacity="0.09"/><rect x="94" y="238" width="3" height="46" rx="1.5" fill="#7cc4ff"/>
+  <text x="94" y="311" font-size="15" xml:space="preserve"><tspan fill="#a99be0" font-style="italic" font-size="14"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🖥</tspan> server-1 · github-notify</tspan></text>
+  <text x="722" y="313" font-size="12" fill="#8f84c4" text-anchor="end">10:12</text>
+  <text x="404" y="352" font-size="14" fill="#e6e1ff" font-weight="bold" text-anchor="middle">Открыть на GitHub</text>
+  <path d="M720 344 L726 338 M721 338 H726 V343" stroke="#c8bdf2" stroke-width="1.5" fill="none"/>
+  <text x="94" y="400" font-size="13" font-weight="bold" fill="#7cc4ff">github bot</text>
+  <text x="94" y="424" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🟣</tspan> </tspan><tspan fill="#ffffff" font-weight="bold">PR влит</tspan></text>
+  <text x="94" y="446" font-size="15" xml:space="preserve"><tspan fill="#7cc4ff">octocat/demo</tspan><tspan fill="#f1eeff"> · #15</tspan></text>
+  <text x="94" y="477" font-size="15" xml:space="preserve"><tspan fill="#ffffff" font-weight="bold">Enable the timer at install</tspan></text>
+  <text x="94" y="499" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">👤</tspan> </tspan><tspan fill="#7cc4ff">alice</tspan></text>
+  <text x="94" y="521" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">📊</tspan> +24 −3 · файлов: 2</tspan></text>
+  <text x="94" y="552" font-size="15" xml:space="preserve"><tspan fill="#a99be0" font-style="italic" font-size="14"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🖥</tspan> server-1 · github-notify</tspan></text>
+  <text x="722" y="554" font-size="12" fill="#8f84c4" text-anchor="end">11:40</text>
+  <text x="404" y="593" font-size="14" fill="#e6e1ff" font-weight="bold" text-anchor="middle">Открыть на GitHub</text>
+  <path d="M720 585 L726 579 M721 579 H726 V584" stroke="#c8bdf2" stroke-width="1.5" fill="none"/>
+  <text x="94" y="641" font-size="13" font-weight="bold" fill="#7cc4ff">github bot</text>
+  <text x="94" y="665" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">❌</tspan> </tspan><tspan fill="#ffffff" font-weight="bold">CI упал</tspan></text>
+  <text x="94" y="687" font-size="15" xml:space="preserve"><tspan fill="#7cc4ff">octocat/demo</tspan><tspan fill="#f1eeff"> · CI</tspan></text>
+  <text x="94" y="718" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🌿</tspan> </tspan><tspan fill="#ffe08a" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" font-size="13.5">main</tspan><tspan fill="#f1eeff"> · push</tspan></text>
+  <text x="94" y="740" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">👤</tspan> </tspan><tspan fill="#7cc4ff">alice</tspan></text>
+  <text x="94" y="762" font-size="15" xml:space="preserve"><tspan fill="#f1eeff">Enable the timer at install (#15)</tspan></text>
+  <text x="94" y="793" font-size="15" xml:space="preserve"><tspan fill="#a99be0" font-style="italic" font-size="14"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🖥</tspan> server-1 · github-notify</tspan></text>
+  <text x="722" y="795" font-size="12" fill="#8f84c4" text-anchor="end">11:43</text>
+  <text x="404" y="834" font-size="14" fill="#e6e1ff" font-weight="bold" text-anchor="middle">Открыть запуск</text>
+  <path d="M720 826 L726 820 M721 820 H726 V825" stroke="#c8bdf2" stroke-width="1.5" fill="none"/>
+  <text x="94" y="882" font-size="13" font-weight="bold" fill="#7cc4ff">github bot</text>
+  <text x="94" y="906" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🟠</tspan> </tspan><tspan fill="#ffffff" font-weight="bold">Dependabot: уязвимость</tspan></text>
+  <text x="94" y="928" font-size="15" xml:space="preserve"><tspan fill="#7cc4ff">octocat/demo</tspan><tspan fill="#f1eeff"> · high</tspan></text>
+  <text x="94" y="959" font-size="15" xml:space="preserve"><tspan fill="#f1eeff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">📦</tspan> </tspan><tspan fill="#ffe08a" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" font-size="13.5">example-lib</tspan><tspan fill="#f1eeff"> (pip)</tspan></text>
+  <text x="94" y="981" font-size="15" xml:space="preserve"><tspan fill="#f1eeff">Example advisory: a crafted archive writes outside of its folder</tspan></text>
+  <text x="94" y="1003" font-size="15" xml:space="preserve"><tspan fill="#f1eeff">CVE-2026-00000</tspan></text>
+  <text x="94" y="1034" font-size="15" xml:space="preserve"><tspan fill="#a99be0" font-style="italic" font-size="14"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🖥</tspan> server-1 · github-notify</tspan></text>
+  <text x="722" y="1036" font-size="12" fill="#8f84c4" text-anchor="end">13:05</text>
+  <text x="404" y="1075" font-size="14" fill="#e6e1ff" font-weight="bold" text-anchor="middle">Открыть алерт</text>
+  <path d="M720 1067 L726 1061 M721 1061 H726 V1066" stroke="#c8bdf2" stroke-width="1.5" fill="none"/>
+  </g>
+</svg>

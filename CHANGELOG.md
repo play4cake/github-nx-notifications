@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- README: banner, detailed diagram, message examples in English and Russian, terminals (one animated) and one row of badges; `tools/render-images.sh` renders the PNG. No code changes.
+
 ## 0.1.2
 
 - Published images carry a signed build provenance attestation; the README shows how to check it.

@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="850" viewBox="0 0 1280 850">
+  <!-- How it works. Intervals and limits are the defaults from src/github_notify/config.py, exporter.py, src/nextcloud/notify.py and repo-check -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#120f26"/><stop offset="0.6" stop-color="#1a1538"/><stop offset="1" stop-color="#241d4d"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2157"/><stop offset="1" stop-color="#211a47"/>
+    </linearGradient>
+    <linearGradient id="blk" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#30276a"/><stop offset="1" stop-color="#2a2159"/>
+    </linearGradient>
+    <linearGradient id="spool" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4a3a2a"/><stop offset="1" stop-color="#33284f"/>
+    </linearGradient>
+    <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a2b45"/><stop offset="1" stop-color="#2b1d4a"/>
+    </linearGradient>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4aa8ff"/><stop offset="1" stop-color="#9a5be0"/>
+    </linearGradient>
+    <pattern id="dots" width="40" height="40" patternUnits="userSpaceOnUse">
+      <circle cx="20" cy="20" r="1.2" fill="#b9a8ff" opacity="0.12"/>
+    </pattern>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+    <marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#7cc4ff"/></marker>
+    <marker id="aO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#ffb84d"/></marker>
+    <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#5ee6a0"/></marker>
+    <marker id="aV" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#c49bff"/></marker>
+    <marker id="aT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#26a5e4"/></marker>
+    <marker id="aR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#ff6f7d"/></marker>
+  </defs>
+  <rect width="1280" height="850" rx="16" fill="url(#bg)"/><rect width="1280" height="850" fill="url(#dots)"/>
+  <g font-family="DejaVu Sans, Noto Sans, sans-serif">
+  <text x="40" y="48" font-size="26" fill="#ffffff" font-weight="bold">How github-nx-notifications works</text>
+  <rect x="40" y="58" width="120" height="3" rx="1.5" fill="url(#hdr)"/>
+  <text x="40" y="84" font-size="14" fill="#a99be0">one image, three containers, plus a daily check on the host · intervals are the defaults</text>
+  <rect x="30" y="104" width="280" height="290" rx="14" fill="url(#card)" stroke="#c49bff" stroke-opacity="0.85" stroke-width="1.4" filter="url(#sh)"/>
+  <circle cx="60" cy="134" r="15" fill="#30276a"/><g transform="translate(60 134)"><path d="M-8 -7 L-4 -5 A9 9 0 0 1 4 -5 L8 -7 V1 A8 7.5 0 0 1 -8 1 Z" fill="#ffffff"/><circle cx="-3" cy="0" r="1.4" fill="#2a2159"/><circle cx="3" cy="0" r="1.4" fill="#2a2159"/></g>
+  <text x="86" y="140" font-size="18" fill="#ffffff" font-weight="bold">GitHub API</text>
+  <text x="50" y="172" font-size="13" fill="#c8bdf2">repository events</text>
+  <text x="50" y="193" font-size="13" fill="#c8bdf2">Actions runs</text>
+  <text x="50" y="214" font-size="13" fill="#c8bdf2">Dependabot, secret scanning</text>
+  <text x="50" y="235" font-size="13" fill="#c8bdf2">followers, notifications</text>
+  <text x="50" y="256" font-size="13" fill="#c8bdf2">search, contributions</text>
+  <text x="50" y="277" font-size="13" fill="#c8bdf2">releases, traffic</text>
+  <text x="50" y="306" font-size="12" fill="#a99be0">ETag: an unchanged answer</text>
+  <text x="50" y="323" font-size="12" fill="#a99be0">(304) costs nothing</text>
+  <text x="50" y="352" font-size="12" fill="#ffe08a" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace">GITHUB_TOKEN</text>
+  <text x="50" y="371" font-size="12" fill="#a99be0">no right for a part → it goes off</text>
+  <rect x="30" y="420" width="280" height="176" rx="14" fill="url(#card)" stroke="#7cc4ff" stroke-opacity="0.85" stroke-width="1.4" filter="url(#sh)"/>
+  <circle cx="60" cy="450" r="15" fill="#0082c9"/><g transform="translate(60 450)"><path d="M-7 6 A4.6 4.6 0 0 1 -7 -3 A6.4 6.4 0 0 1 5 -4 A5 5 0 0 1 6 6 Z" fill="#ffffff"/></g>
+  <text x="86" y="456" font-size="18" fill="#ffffff" font-weight="bold">Nextcloud</text>
+  <text x="50" y="488" font-size="13" fill="#c8bdf2">activity API (OCS v2)</text>
+  <text x="50" y="509" font-size="13" fill="#c8bdf2">file sizes over WebDAV</text>
+  <text x="50" y="530" font-size="13" fill="#c8bdf2">viruses from files_antivirus</text>
+  <text x="50" y="562" font-size="12" fill="#ffe08a" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace">NC_USER + app password</text>
+  <text x="50" y="581" font-size="12" fill="#a99be0">sees what this user sees</text>
+  <rect x="30" y="640" width="280" height="132" rx="14" fill="url(#card)" stroke="#5ee6a0" stroke-opacity="0.85" stroke-width="1.4" filter="url(#sh)"/>
+  <circle cx="60" cy="670" r="15" fill="#1f7a55"/><g transform="translate(60 670) scale(0.85)"><g fill="none" stroke="#ffffff" stroke-width="2"><circle cx="-5" cy="-7" r="2.6"/><circle cx="-5" cy="7" r="2.6"/><circle cx="6" cy="-4" r="2.6"/><path d="M-5 -4.4 V4.4 M6 -1.4 C6 3 -5 1 -5 4.4"/></g></g>
+  <text x="86" y="676" font-size="16" fill="#ffffff" font-weight="bold">Local git repositories</text>
+  <text x="50" y="706" font-size="13" fill="#c8bdf2">working and public copies</text>
+  <text x="50" y="727" font-size="13" fill="#c8bdf2">read-only, no fetch</text>
+  <text x="50" y="754" font-size="12" fill="#ffe08a" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace">repos.conf</text>
+  <rect x="400" y="104" width="430" height="492" rx="14" fill="url(#card)" stroke="#9a5be0" stroke-opacity="0.85" stroke-width="1.4" filter="url(#sh)"/>
+  <rect x="418" y="118" width="26" height="26" rx="6" fill="url(#hdr)"/><path d="M431 122 L438 126 V134 L431 138 L424 134 V126 Z M424 126 L431 130 L438 126 M431 130 V138" stroke="#ffffff" stroke-width="1.5" fill="none"/>
+  <text x="454" y="133" font-size="18" fill="#ffffff" font-weight="bold">One image · 0.1.2</text>
+  <text x="454" y="152" font-size="12.5" fill="#a99be0">Python stdlib · user nobody · signed build</text>
+  <rect x="418" y="166" width="394" height="92" rx="10" fill="url(#blk)" stroke="#3a3170"/>
+  <circle cx="442" cy="212" r="15" fill="#c49bff" fill-opacity="0.18"/>
+  <text x="442" y="218" font-size="16" text-anchor="middle" font-family="Noto Color Emoji, sans-serif">📈</text>
+  <text x="466" y="190" font-size="14.5" fill="#ffffff" font-weight="bold">github-exporter</text>
+  <text x="466" y="208" font-size="11.5" fill="#d9d2ff" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace">command: exporter</text>
+  <text x="466" y="226" font-size="12.5" fill="#c8bdf2">GitHub is asked in the background:</text>
+  <text x="466" y="244" font-size="12.5" fill="#c8bdf2">repos, PRs, CI every 5 min · traffic every hour</text>
+  <rect x="418" y="270" width="394" height="146" rx="10" fill="url(#blk)" stroke="#3a3170"/>
+  <circle cx="442" cy="343" r="15" fill="#7cc4ff" fill-opacity="0.18"/>
+  <text x="442" y="349" font-size="16" text-anchor="middle" font-family="Noto Color Emoji, sans-serif">🔔</text>
+  <text x="466" y="294" font-size="14.5" fill="#ffffff" font-weight="bold">github-notify</text>
+  <text x="466" y="312" font-size="11.5" fill="#d9d2ff" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace">command: run</text>
+  <text x="466" y="330" font-size="12.5" fill="#c8bdf2">asks every <tspan fill="#7cc4ff">60 s</tspan>, writes only what is new</text>
+  <text x="466" y="348" font-size="12.5" fill="#c8bdf2">own actions silent · late events are marked</text>
+  <text x="466" y="366" font-size="12.5" fill="#c8bdf2">more than 15 at once → one digest message</text>
+  <text x="466" y="384" font-size="12.5" fill="#c8bdf2">weekly summary: <tspan fill="#7cc4ff">Sunday 12:00</tspan></text>
+  <text x="466" y="402" font-size="12.5" fill="#c8bdf2"><tspan fill="#ffe08a">/data/state.db</tspan> : what was seen, the queue</text>
+  <rect x="418" y="428" width="394" height="128" rx="10" fill="url(#blk)" stroke="#3a3170"/>
+  <circle cx="442" cy="492" r="15" fill="#5ee6a0" fill-opacity="0.18"/>
+  <text x="442" y="498" font-size="16" text-anchor="middle" font-family="Noto Color Emoji, sans-serif">☁️</text>
+  <text x="466" y="452" font-size="14.5" fill="#ffffff" font-weight="bold">nextcloud-notify</text>
+  <text x="466" y="470" font-size="11.5" fill="#d9d2ff" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace">python3 -I /app/nextcloud/notify.py</text>
+  <text x="466" y="488" font-size="12.5" fill="#c8bdf2">asks every <tspan fill="#7cc4ff">30 s</tspan>, a batch → one message</text>
+  <text x="466" y="506" font-size="12.5" fill="#c8bdf2">a long batch goes out after 5 min</text>
+  <text x="466" y="524" font-size="12.5" fill="#c8bdf2">virus → with sound, the rest silent</text>
+  <text x="466" y="542" font-size="12.5" fill="#c8bdf2"><tspan fill="#ffe08a">/state/last_id</tspan> moves only after a send</text>
+  <text x="615" y="580" font-size="12" fill="#a99be0" text-anchor="middle">a container for each · /health for the healthcheck</text>
+  <rect x="400" y="640" width="430" height="132" rx="14" fill="url(#card)" stroke="#5ee6a0" stroke-opacity="0.85" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="420" y="668" font-size="12.5" fill="#a99be0">On the host, not in the image</text>
+  <rect x="418" y="675" width="394" height="90" rx="10" fill="url(#blk)" stroke="#3a3170"/>
+  <circle cx="442" cy="720" r="15" fill="#5ee6a0" fill-opacity="0.18"/>
+  <text x="442" y="726" font-size="16" text-anchor="middle" font-family="Noto Color Emoji, sans-serif">🗂</text>
+  <text x="466" y="698" font-size="14.5" fill="#ffffff" font-weight="bold">repo-check</text>
+  <text x="466" y="716" font-size="12.5" fill="#c8bdf2">systemd timer, daily at <tspan fill="#7cc4ff">10:00</tspan></text>
+  <text x="466" y="734" font-size="12.5" fill="#c8bdf2">uncommitted, extra branches, ahead / behind</text>
+  <text x="466" y="752" font-size="12.5" fill="#c8bdf2">writes only when the summary changes</text>
+  <rect x="950" y="104" width="300" height="130" rx="14" fill="url(#card)" stroke="#e6522c" stroke-opacity="0.85" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="970" y="134" font-size="16" fill="#ffffff" font-weight="bold"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🔥</tspan> Prometheus</text>
+  <text x="970" y="158" font-size="12" fill="#ffe08a" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace">github_repo_*  github_ci_*</text>
+  <text x="970" y="177" font-size="12" fill="#ffe08a" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace">github_user_*  github_api_*</text>
+  <text x="970" y="199" font-size="12.5" fill="#c8bdf2">/metrics answers from memory</text>
+  <text x="970" y="218" font-size="12" fill="#a99be0">GitHub is not asked on a scrape</text>
+  <rect x="950" y="270" width="300" height="118" rx="14" fill="url(#card)" stroke="#ffb84d" stroke-opacity="0.85" stroke-width="1.4" stroke-dasharray="7 5" filter="url(#sh)"/>
+  <text x="970" y="300" font-size="16" fill="#ffffff" font-weight="bold"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🔀</tspan> Alert gateway</text>
+  <text x="970" y="322" font-size="12.5" fill="#c8bdf2">optional: TV_URL, TV_TOKEN</text>
+  <text x="970" y="341" font-size="12" fill="#ffe08a" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace">e.g. telegram-visord-notify</text>
+  <text x="970" y="366" font-size="12.5" fill="#c8bdf2">silent for 10 min → bot directly</text>
+  <rect x="950" y="440" width="300" height="332" rx="14" fill="url(#card)" stroke="#26a5e4" stroke-opacity="0.85" stroke-width="1.4" filter="url(#sh)"/>
+  <circle cx="978" cy="472" r="16" fill="#26a5e4"/><path transform="translate(978 472) scale(1)" d="M-8.5 0.2 L8 -6.5 L5.2 7.2 L0.6 3.6 L-1.8 6.2 L-2.2 1.9 Z" fill="#ffffff"/>
+  <text x="1004" y="469" font-size="16" fill="#ffffff" font-weight="bold">Telegram</text>
+  <text x="1004" y="487" font-size="12" fill="#a99be0">your bot → your chat</text>
+  <rect x="966" y="506" width="268" height="33" rx="9" fill="#171233" stroke="#7cc4ff" stroke-opacity="0.75"/><text x="978" y="527" font-size="12.5" fill="#ffffff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🐞</tspan> New issue · <tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🟣</tspan> PR merged</text>
+  <rect x="966" y="549" width="268" height="33" rx="9" fill="#171233" stroke="#ff6f7d" stroke-opacity="0.75"/><text x="978" y="570" font-size="12.5" fill="#ffffff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">❌</tspan> CI failed</text>
+  <rect x="966" y="592" width="268" height="33" rx="9" fill="#171233" stroke="#ffb84d" stroke-opacity="0.75"/><text x="978" y="613" font-size="12.5" fill="#ffffff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🟠</tspan> Dependabot: vulnerability</text>
+  <rect x="966" y="635" width="268" height="33" rx="9" fill="#171233" stroke="#c49bff" stroke-opacity="0.75"/><text x="978" y="656" font-size="12.5" fill="#ffffff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">📊</tspan> GitHub this week</text>
+  <rect x="966" y="678" width="268" height="33" rx="9" fill="#171233" stroke="#7cc4ff" stroke-opacity="0.75"/><text x="978" y="699" font-size="12.5" fill="#ffffff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">📥</tspan> Uploaded (3) · <tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🦠</tspan> Virus found</text>
+  <rect x="966" y="721" width="268" height="33" rx="9" fill="#171233" stroke="#5ee6a0" stroke-opacity="0.75"/><text x="978" y="742" font-size="12.5" fill="#ffffff"><tspan font-family="Noto Color Emoji, sans-serif" font-style="normal">🗂</tspan> Repositories: 5 problem(s)</text>
+  <path d="M310 212 H416" fill="none" stroke="#c49bff" stroke-width="2.4" marker-end="url(#aV)"/>
+  <circle cx="355" cy="212" r="11" fill="#c49bff"/><text x="355" y="216.5" font-size="12" fill="#120f26" font-weight="bold" text-anchor="middle">1</text>
+  <path d="M310 340 H416" fill="none" stroke="#7cc4ff" stroke-width="2.4" marker-end="url(#aB)"/>
+  <circle cx="355" cy="340" r="11" fill="#7cc4ff"/><text x="355" y="344.5" font-size="12" fill="#120f26" font-weight="bold" text-anchor="middle">2</text>
+  <path d="M310 492 H416" fill="none" stroke="#5ee6a0" stroke-width="2.4" marker-end="url(#aG)"/>
+  <circle cx="355" cy="492" r="11" fill="#5ee6a0"/><text x="355" y="496.5" font-size="12" fill="#120f26" font-weight="bold" text-anchor="middle">3</text>
+  <path d="M310 712 H416" fill="none" stroke="#5ee6a0" stroke-width="2.4" marker-end="url(#aG)"/>
+  <circle cx="355" cy="712" r="11" fill="#5ee6a0"/><text x="355" y="716.5" font-size="12" fill="#120f26" font-weight="bold" text-anchor="middle">4</text>
+  <path d="M830 170 H948" fill="none" stroke="#c49bff" stroke-width="2.4" marker-end="url(#aV)"/>
+  <text x="889" y="158" font-size="12" fill="#a99be0" text-anchor="middle">scrape</text>
+  <text x="889" y="190" font-size="11.5" fill="#a99be0" text-anchor="middle">your port</text>
+  <path d="M812 343 H870 V492 H812" fill="none" stroke="#26a5e4" stroke-width="2.4"/>
+  <path d="M870 480 H948" fill="none" stroke="#26a5e4" stroke-width="2.4" marker-end="url(#aT)"/>
+  <text x="908" y="470" font-size="12" fill="#a99be0" text-anchor="middle">bot</text>
+  <path d="M870 343 H948" fill="none" stroke="#ffb84d" stroke-width="2.4" stroke-dasharray="6 5" marker-end="url(#aO)"/>
+  <text x="908" y="331" font-size="12" fill="#a99be0" text-anchor="middle">if set</text>
+  <path d="M1100 388 V438" fill="none" stroke="#ffb84d" stroke-width="2.4" stroke-dasharray="6 5" marker-end="url(#aO)"/>
+  <path d="M830 725 H948" fill="none" stroke="#5ee6a0" stroke-width="2.4" marker-end="url(#aG)"/>
+  <text x="889" y="713" font-size="11.5" fill="#a99be0" text-anchor="middle">bot or SEND_CMD</text>
+  <path d="M40 815 H70" fill="none" stroke="#7cc4ff" stroke-width="2.4"/>
+  <text x="80" y="819" font-size="12.5" fill="#c8bdf2">data and messages</text>
+  <path d="M220 815 H250" fill="none" stroke="#ffb84d" stroke-width="2.4" stroke-dasharray="6 5"/>
+  <text x="260" y="819" font-size="12.5" fill="#c8bdf2">optional path through a gateway</text>
+  </g>
+</svg>
