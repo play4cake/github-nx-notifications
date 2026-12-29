@@ -1,3 +1,16 @@
+<p align="center"><img src="docs/banner.png" alt="github-nx-notifications" width="100%"></p>
+
+<p align="center">
+  <a href="https://github.com/play4cake/github-nx-notifications/releases"><img src="https://img.shields.io/github/v/release/play4cake/github-nx-notifications?style=flat-square&amp;color=7cc4ff&amp;labelColor=231b4a" alt="Release"></a>
+  <a href="https://github.com/play4cake/github-nx-notifications/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/play4cake/github-nx-notifications/ci.yml?branch=main&amp;label=CI&amp;style=flat-square&amp;labelColor=231b4a" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/play4cake/github-nx-notifications?style=flat-square&amp;color=a99be0&amp;labelColor=231b4a" alt="License: MIT"></a>
+  <img src="docs/badges/github.svg" alt="GitHub events">
+  <img src="docs/badges/nextcloud.svg" alt="Nextcloud activity">
+  <img src="docs/badges/telegram.svg" alt="Telegram messages">
+  <img src="docs/badges/prometheus.svg" alt="Prometheus metrics">
+  <a href="https://github.com/play4cake/github-nx-notifications/pkgs/container/github-nx-notifications"><img src="docs/badges/container-image.svg" alt="Container image: Docker, Podman"></a>
+</p>
+
 # github-nx-notifications
 
 <p align="center"><a href="#english">🇬🇧 English</a> · <a href="#russian">🇷🇺 Русский</a></p>
@@ -17,6 +30,12 @@ One container image for two small Telegram notifiers, plus a daily check of loca
 github-notify is the code of [play4cake/github-notify](https://github.com/play4cake/github-notify) 1.4.1; its README
 lists every setting. Everything is Python / Bash standard library only. All tests run during the build: a failing
 test means no image.
+
+<p align="center"><img src="docs/architecture.png" alt="How it works: GitHub API, Nextcloud and local git repositories on the left; one image with github-exporter, github-notify and nextcloud-notify, and repo-check on the host; Prometheus, the optional alert gateway and Telegram on the right" width="100%"></p>
+
+<p align="center"><img src="docs/github-chat-en.png" alt="Telegram chat: a new issue, a merged PR, a failed CI run and a Dependabot alert, each with a button" width="70%"><br><sub>github-notify: a new issue, a merged PR, a failed CI run, a Dependabot alert. Example data.</sub></p>
+
+<p align="center"><img src="docs/weekly-en.png" alt="Telegram message «GitHub this week»: PRs, issues, stars, comments, CI, contributions and totals" width="70%"><br><sub>The weekly summary (Sunday 12:00 by default).</sub></p>
 
 ### Build
 
@@ -59,6 +78,10 @@ podman run -d --name nextcloud-notify -v ./state:/state:Z \
 The image's own healthcheck belongs to github-notify, so nextcloud-notify gets `--health-cmd` (its `/health` answers
 200 while polls succeed).
 
+<p align="center"><img src="docs/terminal-github.svg" alt="Animated terminal: send-test, start of github-notify, its log with the first pass, and the messages sent the next day" width="90%"><br><sub>github-notify: a test message, the start (old events are only remembered), messages of the next day. A still frame: <a href="docs/terminal-github.png">terminal-github.png</a>.</sub></p>
+
+<p align="center"><img src="docs/terminal-exporter.png" alt="Terminal: health and a part of the Prometheus metrics of github-exporter: CI, issues, PRs, release, stars, traffic, security alerts, Pull Shark" width="90%"><br><sub>github-exporter: a part of the metrics. Example data.</sub></p>
+
 nextcloud-notify settings (environment):
 
 | Variable | Default | Meaning |
@@ -73,6 +96,8 @@ nextcloud-notify settings (environment):
 | `POLL_SEC`, `MAX_WAIT_SEC` | `30`, `300` | poll interval; the longest a growing batch waits before it is sent |
 | `STATE_DIR`, `HEALTH_PORT` | `/state`, `8080` | cursor file; health endpoint |
 | `DRY_RUN=1` | – | print messages instead of sending |
+
+<p align="center"><img src="docs/nextcloud-chat-en.png" alt="Telegram chat: three uploaded files with sizes, changed and deleted files in one silent message, and a virus alert with sound" width="70%"><br><sub>nextcloud-notify: one silent message for a batch of changes, a virus comes with sound. Example data.</sub></p>
 
 Optional alert gateway for both notifiers: `TV_URL`, `TV_TOKEN`, `TV_FALLBACK_AFTER` (seconds before falling back to
 the bot directly, default 600). Messages go to `POST {TV_URL}/v1/send`; without these variables they go straight to
@@ -95,6 +120,10 @@ systemctl start p4c-repo-check.service          # run now; the timer runs it dai
   the token never appears on a command line), or `SEND_CMD` — any command that reads the message (Telegram HTML)
   from stdin. A failed send is retried on the next run.
 - Remove: `sudo bash repo-check/install.sh --uninstall`.
+
+<p align="center"><img src="docs/terminal-repo-check.png" alt="Terminal: p4c-repo-check --print lists five problems; the service sends the summary once and does not repeat an unchanged one" width="90%"><br><sub><code>--print</code>, then two runs of the service: the second one has nothing new to send.</sub></p>
+
+<p align="center"><img src="docs/repo-check-message.png" alt="Telegram message: repositories on workstation, 5 problems, one line for each" width="70%"><br><sub>The same summary in Telegram. Example repositories.</sub></p>
 
 ### Tests
 
@@ -119,6 +148,14 @@ bash repo-check/tests/test-repo-check.sh repo-check/p4c-repo-check "$(mktemp -d)
 github-notify — это код [play4cake/github-notify](https://github.com/play4cake/github-notify) 1.4.1, все его настройки
 описаны там. Только стандартная библиотека Python / Bash. Все тесты идут при сборке: упал тест — образа нет.
 
+<p align="center"><img src="docs/architecture.png" alt="Как устроено: слева GitHub API, Nextcloud и локальные git-репо; один образ с github-exporter, github-notify и nextcloud-notify и repo-check на хосте; справа Prometheus, необязательный шлюз алертов и Telegram" width="100%"><br><sub>Схема (подписи на английском)</sub></p>
+
+<p align="center"><img src="docs/github-chat-ru.png" alt="Чат Telegram: новый issue, влитый PR, упавший CI и алерт Dependabot, у каждого кнопка" width="70%"><br><sub>github-notify: новый issue, влитый PR, упавший CI, алерт Dependabot (<code>UI_LANG=ru</code>). Данные вымышленные.</sub></p>
+
+<p align="center"><img src="docs/weekly-ru.png" alt="Сообщение «GitHub за неделю»: PR, issues, звёзды, комментарии, CI, вклад и итоги" width="70%"><br><sub>Сводка за неделю (по умолчанию в воскресенье в 12:00).</sub></p>
+
+<p align="center"><img src="docs/nextcloud-chat-ru.png" alt="Чат Telegram: три загруженных файла с размерами, изменённые и удалённые в одном тихом сообщении и вирус со звуком" width="70%"><br><sub>nextcloud-notify: пачка изменений одним тихим сообщением, вирус — со звуком. Данные вымышленные.</sub></p>
+
 - **Готовый образ:** каждый релиз публикуется в GitHub Container Registry —
   `ghcr.io/play4cake/github-nx-notifications:<версия>` (и `:latest`), входить в реестр не нужно. Чтобы не собирать,
   скачайте его (`podman pull ghcr.io/play4cake/github-nx-notifications:0.1.2`) и подставьте это имя в команды запуска.
@@ -134,6 +171,14 @@ github-notify — это код [play4cake/github-notify](https://github.com/pla
   Только чтение (`git --no-optional-locks`, без `fetch`). Сообщение уходит, лишь когда сводка изменилась.
   Вместо Telegram можно задать `SEND_CMD` — команду, которая читает сообщение со stdin. Не отправилось — повтор
   при следующем запуске.
+
+<p align="center"><img src="docs/terminal-github.svg" alt="Анимированный терминал: send-test, запуск github-notify, журнал первого прохода и сообщения следующего дня" width="90%"><br><sub>github-notify: проверочное сообщение, запуск (старые события только запоминаются), сообщения следующего дня. Статичный кадр: <a href="docs/terminal-github.png">terminal-github.png</a>.</sub></p>
+
+<p align="center"><img src="docs/terminal-exporter.png" alt="Терминал: health и часть метрик github-exporter: CI, issues, PR, релиз, звёзды, посещения, алерты безопасности, Pull Shark" width="90%"><br><sub>github-exporter: часть метрик. Данные вымышленные.</sub></p>
+
+<p align="center"><img src="docs/terminal-repo-check.png" alt="Терминал: p4c-repo-check --print показывает пять проблем; служба шлёт сводку один раз и не повторяет её без изменений" width="90%"><br><sub>repo-check: <code>--print</code> и два запуска службы — во второй раз слать нечего.</sub></p>
+
+<p align="center"><img src="docs/repo-check-message.png" alt="Сообщение в Telegram: репозитории на workstation, 5 проблем, по строке на каждую" width="70%"><br><sub>Та же сводка в Telegram (сообщения repo-check на английском).</sub></p>
 
 ## License
 
