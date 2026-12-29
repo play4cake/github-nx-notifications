@@ -39,50 +39,103 @@ test means no image.
 
 ### Build
 
+With Podman:
+
 ```sh
 podman build --format docker -t localhost/github-nx-notifications:0.1.2 .
-# or
+```
+
+With Docker:
+
+```sh
 docker build -t localhost/github-nx-notifications:0.1.2 .
 ```
 
-`--format docker` keeps the `HEALTHCHECK` instruction (podman's default OCI format drops it).
+- `--format docker` keeps the `HEALTHCHECK` instruction. The default format of Podman drops it.
+- The tests of both services run during the build. If one fails, there is no image.
 
-**Ready image.** Each release is also published to the GitHub Container Registry:
-`ghcr.io/play4cake/github-nx-notifications:<version>` (and `:latest`). No login is needed. To skip the build, pull it
-(`podman pull ghcr.io/play4cake/github-nx-notifications:0.1.2` or `docker pull …`) and use that name instead of
-`localhost/github-nx-notifications:0.1.2` in the commands below.
+**Ready image.** You can skip the build. Every release is published to the GitHub Container Registry, no login needed:
 
-**Signed image.** Since 0.1.2 every published image carries a signed build provenance attestation (SLSA): it proves that the image was built by this repository's release workflow from the tagged commit. To check it, run `gh attestation verify oci://ghcr.io/play4cake/github-nx-notifications:0.1.2 --repo play4cake/github-nx-notifications` (GitHub CLI; the image digest is checked against the attestation).
+```sh
+podman pull ghcr.io/play4cake/github-nx-notifications:0.1.2
+```
+
+Then use `ghcr.io/play4cake/github-nx-notifications:0.1.2` instead of `localhost/github-nx-notifications:0.1.2` in the commands below. The tag `:latest` works too.
+
+**Signed image.** Since 0.1.2 every published image has a signed build provenance attestation (SLSA). It proves that the
+release workflow of this repository built the image from the tagged commit. Check it with GitHub CLI:
+
+```sh
+gh attestation verify oci://ghcr.io/play4cake/github-nx-notifications:0.1.2 \
+  --repo play4cake/github-nx-notifications
+```
 
 ### Run
 
+The commands are for Podman. With Docker, write `docker` instead of `podman`.
+
+**1. Folders.** The container runs as user 65534 (nobody) and needs write access to them:
+
 ```sh
-# GitHub events -> Telegram
-podman run -d --name github-notify -v ./data:/data:Z \
-  -e GITHUB_TOKEN=... -e GITHUB_USER=<you> -e TG_BOT_TOKEN=... -e TG_CHAT_ID=... \
-  localhost/github-nx-notifications:0.1.2 run
-
-# metrics for Prometheus on :9887
-podman run -d --name github-exporter -p 127.0.0.1:9887:9887 \
-  -e GITHUB_TOKEN=... -e GITHUB_USER=<you> -e STATUS_PORT=9887 \
-  localhost/github-nx-notifications:0.1.2 exporter
-
-# Nextcloud activity -> Telegram (app password of a Nextcloud user)
-podman run -d --name nextcloud-notify -v ./state:/state:Z \
-  -e NC_URL=http://nextcloud -e NC_PUBLIC_URL=https://cloud.example.com -e NC_USER=... -e NC_APP_PASSWORD=... \
-  -e TG_BOT_TOKEN=... -e TG_CHAT_ID=... -e UI_LANG=en \
-  --health-cmd 'wget -q -O /dev/null http://127.0.0.1:8080/health' \
-  --entrypoint python3 localhost/github-nx-notifications:0.1.2 -I /app/nextcloud/notify.py
+mkdir -p data state
+sudo chown 65534:65534 data state
 ```
 
-The image's own healthcheck belongs to github-notify, so nextcloud-notify gets `--health-cmd` (its `/health` answers
-200 while polls succeed).
+With rootless Podman use `podman unshare chown 65534:65534 data state` instead of the second command.
+
+**2. github-notify:** GitHub events to Telegram.
+
+```sh
+podman run -d --name github-notify -v ./data:/data:Z \
+  -e GITHUB_TOKEN=... -e GITHUB_USER=<you> \
+  -e TG_BOT_TOKEN=... -e TG_CHAT_ID=... \
+  localhost/github-nx-notifications:0.1.2 run
+```
 
 <p align="center"><img src="docs/terminal-github.svg" alt="Animated terminal: send-test, start of github-notify, its log with the first pass, and the messages sent the next day" width="90%"><br><sub>github-notify: a test message, the start (old events are only remembered), messages of the next day. A still frame: <a href="docs/terminal-github.png">terminal-github.png</a>.</sub></p>
 
+**3. github-exporter:** metrics for Prometheus on port 9887.
+
+```sh
+podman run -d --name github-exporter -p 127.0.0.1:9887:9887 \
+  -e GITHUB_TOKEN=... -e GITHUB_USER=<you> -e STATUS_PORT=9887 \
+  localhost/github-nx-notifications:0.1.2 exporter
+```
+
 <p align="center"><img src="docs/terminal-exporter.png" alt="Terminal: health and a part of the Prometheus metrics of github-exporter: CI, issues, PRs, release, stars, traffic, security alerts, Pull Shark" width="90%"><br><sub>github-exporter: a part of the metrics. Example data.</sub></p>
 
-nextcloud-notify settings (environment):
+**4. nextcloud-notify:** Nextcloud activity to Telegram.
+
+```sh
+podman run -d --name nextcloud-notify -v ./state:/state:Z \
+  -e NC_URL=http://nextcloud -e NC_PUBLIC_URL=https://cloud.example.com \
+  -e NC_USER=... -e NC_APP_PASSWORD=... \
+  -e TG_BOT_TOKEN=... -e TG_CHAT_ID=... -e UI_LANG=en \
+  --health-cmd 'wget -q -O /dev/null http://127.0.0.1:8080/health' \
+  --entrypoint python3 localhost/github-nx-notifications:0.1.2 \
+  -I /app/nextcloud/notify.py
+```
+
+- `NC_APP_PASSWORD` is an app password: Nextcloud → Personal settings → Security.
+- The healthcheck inside the image belongs to github-notify, so this service gets its own `--health-cmd`. Its `/health`
+  answers 200 while the polls succeed.
+
+<p align="center"><img src="docs/nextcloud-chat-en.png" alt="Telegram chat: three uploaded files with sizes, changed and deleted files in one silent message, and a virus alert with sound" width="70%"><br><sub>nextcloud-notify: one silent message for a batch of changes, a virus comes with sound. Example data.</sub></p>
+
+**5. Check** that everything works:
+
+```sh
+podman ps
+podman logs github-notify
+curl -s http://127.0.0.1:9887/metrics | head
+```
+
+Start only the services you need, they don't depend on each other.
+
+### Settings
+
+All settings of github-notify and github-exporter are in the
+[README of github-notify](https://github.com/play4cake/github-notify#readme). Settings of nextcloud-notify:
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -97,41 +150,81 @@ nextcloud-notify settings (environment):
 | `STATE_DIR`, `HEALTH_PORT` | `/state`, `8080` | cursor file; health endpoint |
 | `DRY_RUN=1` | – | print messages instead of sending |
 
-<p align="center"><img src="docs/nextcloud-chat-en.png" alt="Telegram chat: three uploaded files with sizes, changed and deleted files in one silent message, and a virus alert with sound" width="70%"><br><sub>nextcloud-notify: one silent message for a batch of changes, a virus comes with sound. Example data.</sub></p>
+Both notifiers can send through an optional alert gateway (`POST {TV_URL}/v1/send`). Without these variables the
+messages go straight to the bot:
 
-Optional alert gateway for both notifiers: `TV_URL`, `TV_TOKEN`, `TV_FALLBACK_AFTER` (seconds before falling back to
-the bot directly, default 600). Messages go to `POST {TV_URL}/v1/send`; without these variables they go straight to
-the bot.
+| Variable | Default | Meaning |
+|---|---|---|
+| `TV_URL`, `TV_TOKEN` | – | address of the gateway and the key |
+| `TV_FALLBACK_AFTER` | `600` | after how many seconds without the gateway to send directly by the bot |
 
 ### repo-check
 
+This one runs on the host, not in the container. Install it and fill in two files:
+
 ```sh
 sudo REPO_USER=<owner of the repositories> bash repo-check/install.sh
-sudoedit /etc/p4c-repo-check/repos.conf        # roots, pair|work|public copies, check|name|command import checks
-sudoedit /etc/p4c-repo-check/telegram.env      # TG_BOT_TOKEN=, TG_CHAT_ID=
-p4c-repo-check --print                          # summary only, sends nothing
-systemctl start p4c-repo-check.service          # run now; the timer runs it daily at 10:00
+sudoedit /etc/p4c-repo-check/repos.conf
+sudoedit /etc/p4c-repo-check/telegram.env
 ```
 
-- Read-only: `git --no-optional-locks`, no `fetch`, `ProtectSystem=strict`. "Newer on GitHub" is counted against
-  `origin/main` as of your last fetch.
-- A message is sent only when the summary changes, and one "all clean" message after problems are gone.
-- Sending: Telegram Bot API with `TG_BOT_TOKEN` / `TG_CHAT_ID` (the unit passes `telegram.env` via `LoadCredential`,
-  the token never appears on a command line), or `SEND_CMD` — any command that reads the message (Telegram HTML)
-  from stdin. A failed send is retried on the next run.
-- Remove: `sudo bash repo-check/install.sh --uninstall`.
+- `repos.conf`: the root folders, pairs of working and public copies, your own check commands.
+- `telegram.env`: `TG_BOT_TOKEN=` and `TG_CHAT_ID=`.
+
+Look at the summary without sending it, then run the service once:
+
+```sh
+p4c-repo-check --print
+sudo systemctl start p4c-repo-check.service
+```
 
 <p align="center"><img src="docs/terminal-repo-check.png" alt="Terminal: p4c-repo-check --print lists five problems; the service sends the summary once and does not repeat an unchanged one" width="90%"><br><sub><code>--print</code>, then two runs of the service: the second one has nothing new to send.</sub></p>
 
+- The timer runs the check every day at 10:00.
+- It only reads: `git --no-optional-locks`, no `fetch`, `ProtectSystem=strict`. "Newer on GitHub" is counted against
+  `origin/main` as of your last fetch.
+- A message is sent only when the summary changes. When the problems are gone, you get one "all clean" message.
+- The unit gets `telegram.env` through `LoadCredential`, so the token never appears on a command line.
+- Instead of Telegram you can set `SEND_CMD`: any command that reads the message (Telegram HTML) from stdin.
+- A failed send is repeated on the next run.
+
 <p align="center"><img src="docs/repo-check-message.png" alt="Telegram message: repositories on workstation, 5 problems, one line for each" width="70%"><br><sub>The same summary in Telegram. Example repositories.</sub></p>
+
+Remove it, together with its settings and state:
+
+```sh
+sudo bash repo-check/install.sh --uninstall
+```
 
 ### Tests
 
+The tests need only Python 3, Bash, Git and curl. They use a fake GitHub, Nextcloud and Telegram, nothing is sent anywhere.
+Run each command from the root of the repository.
+
+github-notify and github-exporter:
+
 ```sh
-cd src && python3 -m unittest discover -s tests -t .
+cd src
+python3 -m unittest discover -s tests -t .
+```
+
+nextcloud-notify:
+
+```sh
 python3 -m unittest discover -s tests_nx -t .
+```
+
+repo-check, on temporary repositories:
+
+```sh
 bash repo-check/tests/test-repo-check.sh repo-check/p4c-repo-check "$(mktemp -d)"
 ```
+
+The same tests run in CI on every pull request.
+
+### License
+
+MIT, see [LICENSE](LICENSE).
 
 <a id="russian"></a>
 ## Русский
@@ -145,8 +238,9 @@ bash repo-check/tests/test-repo-check.sh repo-check/p4c-repo-check "$(mktemp -d)
 | **nextcloud-notify** | активность Nextcloud → Telegram: загрузки, изменения, удаления, вирусы (files_antivirus) | `--entrypoint python3 … -I /app/nextcloud/notify.py` |
 | **repo-check** (на хосте, не в образе) | раз в день: незакоммиченное, лишние ветки, `main` впереди/позади `origin/main`, отставшие публичные копии | таймер systemd |
 
-github-notify — это код [play4cake/github-notify](https://github.com/play4cake/github-notify) 1.4.1, все его настройки
-описаны там. Только стандартная библиотека Python / Bash. Все тесты идут при сборке: упал тест — образа нет.
+github-notify: код проекта [play4cake/github-notify](https://github.com/play4cake/github-notify) 1.4.1, все его
+настройки описаны там. Только стандартная библиотека Python / Bash. Все тесты идут при сборке:
+упал тест, значит, образа нет.
 
 <p align="center"><img src="docs/architecture.png" alt="Как устроено: слева GitHub API, Nextcloud и локальные git-репо; один образ с github-exporter, github-notify и nextcloud-notify и repo-check на хосте; справа Prometheus, необязательный шлюз алертов и Telegram" width="100%"><br><sub>Схема (подписи на английском)</sub></p>
 
@@ -154,32 +248,191 @@ github-notify — это код [play4cake/github-notify](https://github.com/pla
 
 <p align="center"><img src="docs/weekly-ru.png" alt="Сообщение «GitHub за неделю»: PR, issues, звёзды, комментарии, CI, вклад и итоги" width="70%"><br><sub>Сводка за неделю (по умолчанию в воскресенье в 12:00).</sub></p>
 
-<p align="center"><img src="docs/nextcloud-chat-ru.png" alt="Чат Telegram: три загруженных файла с размерами, изменённые и удалённые в одном тихом сообщении и вирус со звуком" width="70%"><br><sub>nextcloud-notify: пачка изменений одним тихим сообщением, вирус — со звуком. Данные вымышленные.</sub></p>
+### Сборка
 
-- **Готовый образ:** каждый релиз публикуется в GitHub Container Registry —
-  `ghcr.io/play4cake/github-nx-notifications:<версия>` (и `:latest`), входить в реестр не нужно. Чтобы не собирать,
-  скачайте его (`podman pull ghcr.io/play4cake/github-nx-notifications:0.1.2`) и подставьте это имя в команды запуска.
-- **Подпись образа.** Начиная с 0.1.2 у каждого опубликованного образа есть подписанная аттестация происхождения сборки (SLSA): она подтверждает, что образ собран процессом релиза этого репозитория из коммита с тегом. Проверка: `gh attestation verify oci://ghcr.io/play4cake/github-nx-notifications:0.1.2 --repo play4cake/github-nx-notifications` (GitHub CLI; дайджест образа сверяется с аттестацией).
-- **Сборка и запуск** — команды в разделе English. У образа свой healthcheck от github-notify, поэтому для
-  nextcloud-notify указан `--health-cmd` (его `/health` отвечает 200, пока опросы проходят).
-- **nextcloud-notify:** язык сообщений — `UI_LANG=ru` (по умолчанию `en`), остальные переменные — в таблице выше.
-- **Необязательный шлюз алертов** для обоих уведомителей: `TV_URL`, `TV_TOKEN`, `TV_FALLBACK_AFTER` (через сколько
-  секунд слать напрямую ботом, по умолчанию 600). Без них сообщения идут напрямую ботом.
-- **repo-check:** `sudo REPO_USER=<владелец репо> bash repo-check/install.sh`, затем заполнить
-  `/etc/p4c-repo-check/repos.conf` и `/etc/p4c-repo-check/telegram.env` (`TG_BOT_TOKEN=`, `TG_CHAT_ID=`).
-  `p4c-repo-check --print` — только сводка, без отправки; таймер запускает проверку раз в день в 10:00.
-  Только чтение (`git --no-optional-locks`, без `fetch`). Сообщение уходит, лишь когда сводка изменилась.
-  Вместо Telegram можно задать `SEND_CMD` — команду, которая читает сообщение со stdin. Не отправилось — повтор
-  при следующем запуске.
+В Podman:
+
+```sh
+podman build --format docker -t localhost/github-nx-notifications:0.1.2 .
+```
+
+В Docker:
+
+```sh
+docker build -t localhost/github-nx-notifications:0.1.2 .
+```
+
+- `--format docker` сохраняет инструкцию `HEALTHCHECK`. Формат Podman по умолчанию её отбрасывает.
+- Тесты обеих служб идут прямо при сборке. Если хоть один упал, образа не будет.
+
+**Готовый образ.** Собирать не обязательно. Каждый релиз публикуется в GitHub Container Registry, входить в реестр не нужно:
+
+```sh
+podman pull ghcr.io/play4cake/github-nx-notifications:0.1.2
+```
+
+Дальше в командах пишите `ghcr.io/play4cake/github-nx-notifications:0.1.2` вместо `localhost/github-nx-notifications:0.1.2`. Тег `:latest` тоже есть.
+
+**Подпись образа.** С версии 0.1.2 у каждого опубликованного образа есть подписанная аттестация сборки (SLSA). Она
+подтверждает, что образ собран процессом релиза этого репозитория из коммита с тегом. Проверка через GitHub CLI:
+
+```sh
+gh attestation verify oci://ghcr.io/play4cake/github-nx-notifications:0.1.2 \
+  --repo play4cake/github-nx-notifications
+```
+
+### Запуск
+
+Команды даны для Podman. Для Docker пишите `docker` вместо `podman`.
+
+**1. Папки.** Контейнер работает от пользователя 65534 (nobody), ему нужно право записи:
+
+```sh
+mkdir -p data state
+sudo chown 65534:65534 data state
+```
+
+Если Podman запущен без root, вместо второй команды нужна `podman unshare chown 65534:65534 data state`.
+
+**2. github-notify:** события GitHub в Telegram.
+
+```sh
+podman run -d --name github-notify -v ./data:/data:Z \
+  -e GITHUB_TOKEN=... -e GITHUB_USER=<you> \
+  -e TG_BOT_TOKEN=... -e TG_CHAT_ID=... \
+  localhost/github-nx-notifications:0.1.2 run
+```
 
 <p align="center"><img src="docs/terminal-github.svg" alt="Анимированный терминал: send-test, запуск github-notify, журнал первого прохода и сообщения следующего дня" width="90%"><br><sub>github-notify: проверочное сообщение, запуск (старые события только запоминаются), сообщения следующего дня. Статичный кадр: <a href="docs/terminal-github.png">terminal-github.png</a>.</sub></p>
 
+**3. github-exporter:** метрики для Prometheus на порту 9887.
+
+```sh
+podman run -d --name github-exporter -p 127.0.0.1:9887:9887 \
+  -e GITHUB_TOKEN=... -e GITHUB_USER=<you> -e STATUS_PORT=9887 \
+  localhost/github-nx-notifications:0.1.2 exporter
+```
+
 <p align="center"><img src="docs/terminal-exporter.png" alt="Терминал: health и часть метрик github-exporter: CI, issues, PR, релиз, звёзды, посещения, алерты безопасности, Pull Shark" width="90%"><br><sub>github-exporter: часть метрик. Данные вымышленные.</sub></p>
+
+**4. nextcloud-notify:** активность Nextcloud в Telegram.
+
+```sh
+podman run -d --name nextcloud-notify -v ./state:/state:Z \
+  -e NC_URL=http://nextcloud -e NC_PUBLIC_URL=https://cloud.example.com \
+  -e NC_USER=... -e NC_APP_PASSWORD=... \
+  -e TG_BOT_TOKEN=... -e TG_CHAT_ID=... -e UI_LANG=ru \
+  --health-cmd 'wget -q -O /dev/null http://127.0.0.1:8080/health' \
+  --entrypoint python3 localhost/github-nx-notifications:0.1.2 \
+  -I /app/nextcloud/notify.py
+```
+
+- `NC_APP_PASSWORD` это пароль приложения: Nextcloud → Личные настройки → Безопасность.
+- Healthcheck внутри образа относится к github-notify, поэтому этой службе задан свой `--health-cmd`. Её `/health`
+  отвечает 200, пока опросы проходят.
+
+<p align="center"><img src="docs/nextcloud-chat-ru.png" alt="Чат Telegram: три загруженных файла с размерами, изменённые и удалённые в одном тихом сообщении и вирус со звуком" width="70%"><br><sub>nextcloud-notify: пачка изменений одним тихим сообщением, вирус — со звуком. Данные вымышленные.</sub></p>
+
+**5. Проверка,** что всё работает:
+
+```sh
+podman ps
+podman logs github-notify
+curl -s http://127.0.0.1:9887/metrics | head
+```
+
+Запускайте только нужные службы, друг от друга они не зависят.
+
+### Настройки
+
+Все настройки github-notify и github-exporter описаны в
+[README проекта github-notify](https://github.com/play4cake/github-notify#readme). Настройки nextcloud-notify:
+
+| Переменная | По умолчанию | Что значит |
+|---|---|---|
+| `NC_URL` | `http://nextcloud` | адрес Nextcloud, доступный из контейнера |
+| `NC_HOST` | – | заголовок `Host`, если `NC_URL` нет в `trusted_domains` |
+| `NC_PUBLIC_URL` | `https://cloud.example.com` | начало ссылок в сообщениях |
+| `NC_USER`, `NC_APP_PASSWORD` | – | пользователь, чью ленту активности читать, и его пароль приложения |
+| `TG_BOT_TOKEN`, `TG_CHAT_ID` | – | бот и чат Telegram |
+| `UI_LANG` | `en` | язык сообщений: `en` или `ru` |
+| `HOST_LABEL` | `nextcloud` | имя в подписи сообщения |
+| `POLL_SEC`, `MAX_WAIT_SEC` | `30`, `300` | как часто опрашивать; сколько самое большее ждать, пока копится пачка |
+| `STATE_DIR`, `HEALTH_PORT` | `/state`, `8080` | папка с позицией чтения; порт проверки здоровья |
+| `DRY_RUN=1` | – | печатать сообщения, а не отправлять |
+
+Оба уведомителя могут слать через необязательный шлюз алертов (`POST {TV_URL}/v1/send`). Без этих переменных
+сообщения идут сразу ботом:
+
+| Переменная | По умолчанию | Что значит |
+|---|---|---|
+| `TV_URL`, `TV_TOKEN` | – | адрес шлюза и ключ |
+| `TV_FALLBACK_AFTER` | `600` | через сколько секунд без шлюза слать напрямую ботом |
+
+### repo-check
+
+Работает на самом хосте, не в контейнере. Установите и заполните два файла:
+
+```sh
+sudo REPO_USER=<владелец репозиториев> bash repo-check/install.sh
+sudoedit /etc/p4c-repo-check/repos.conf
+sudoedit /etc/p4c-repo-check/telegram.env
+```
+
+- `repos.conf`: корневые папки, пары рабочих и публичных копий, свои команды проверки.
+- `telegram.env`: `TG_BOT_TOKEN=` и `TG_CHAT_ID=`.
+
+Посмотрите сводку без отправки, потом запустите службу один раз:
+
+```sh
+p4c-repo-check --print
+sudo systemctl start p4c-repo-check.service
+```
 
 <p align="center"><img src="docs/terminal-repo-check.png" alt="Терминал: p4c-repo-check --print показывает пять проблем; служба шлёт сводку один раз и не повторяет её без изменений" width="90%"><br><sub>repo-check: <code>--print</code> и два запуска службы — во второй раз слать нечего.</sub></p>
 
+- Таймер запускает проверку каждый день в 10:00.
+- Только чтение: `git --no-optional-locks`, без `fetch`, `ProtectSystem=strict`. «Новее на GitHub» считается по
+  `origin/main` на момент вашего последнего fetch.
+- Сообщение уходит, только когда сводка изменилась. Когда проблемы исчезли, придёт одно сообщение «all clean».
+- Служба получает `telegram.env` через `LoadCredential`, поэтому токен не виден в командной строке.
+- Вместо Telegram можно задать `SEND_CMD`: любую команду, которая читает сообщение (Telegram HTML) со stdin.
+- Если отправить не вышло, попытка повторится при следующем запуске.
+
 <p align="center"><img src="docs/repo-check-message.png" alt="Сообщение в Telegram: репозитории на workstation, 5 проблем, по строке на каждую" width="70%"><br><sub>Та же сводка в Telegram (сообщения repo-check на английском).</sub></p>
 
-## License
+Удалить вместе с настройками и состоянием:
 
-MIT
+```sh
+sudo bash repo-check/install.sh --uninstall
+```
+
+### Тесты
+
+Нужны только Python 3, Bash, Git и curl. GitHub, Nextcloud и Telegram в тестах поддельные, наружу ничего не уходит.
+Каждую команду запускайте из корня репозитория.
+
+github-notify и github-exporter:
+
+```sh
+cd src
+python3 -m unittest discover -s tests -t .
+```
+
+nextcloud-notify:
+
+```sh
+python3 -m unittest discover -s tests_nx -t .
+```
+
+repo-check, на временных репозиториях:
+
+```sh
+bash repo-check/tests/test-repo-check.sh repo-check/p4c-repo-check "$(mktemp -d)"
+```
+
+Те же тесты идут в CI на каждый pull request.
+
+### Лицензия
+
+MIT, см. [LICENSE](LICENSE).
