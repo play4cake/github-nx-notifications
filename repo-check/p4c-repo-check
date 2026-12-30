@@ -1,32 +1,56 @@
 #!/usr/bin/env bash
-# ==============================================================================
-# p4c-repo-check - daily check of local git repositories -> Telegram.
-# Read-only: git --no-optional-locks (the index is not refreshed), no fetch - "newer on GitHub" is
-# counted against refs/remotes/origin/main as of your last manual fetch.
+# EN: p4c-repo-check - daily check of local git repositories -> Telegram.
+#   Read-only: git --no-optional-locks (the index is not refreshed), no fetch - "newer on GitHub" is
+#   counted against refs/remotes/origin/main as of your last manual fetch.
 #
-# What it looks for (repos are found automatically: the INFRA root, nested .git inside it, STERILE/*/.git):
-#   - uncommitted changes; a nested repo that is not in the root .gitignore;
-#   - extra local branches (other than main/master), a detached HEAD, stash entries;
-#   - main ahead of / behind refs/remotes/origin/main (not pushed / newer on GitHub);
-#   - working ↔ public copy pairs (pair|...): the top version in CHANGELOG.md (or VERSION) differs;
-#   - import checks (check|...): exit code 3 - the copies are stale, any other non-zero code - the check failed.
-# A message is sent only when the summary changes (its sha is kept in STATE_DIR); when everything is clean
-# again after problems, one "all clean" message is sent.
+#   What it looks for (repos are found automatically: the INFRA root, nested .git inside it, STERILE/*/.git):
+#     - uncommitted changes; a nested repo that is not in the root .gitignore;
+#     - extra local branches (other than main/master), a detached HEAD, stash entries;
+#     - main ahead of / behind refs/remotes/origin/main (not pushed / newer on GitHub);
+#     - working ↔ public copy pairs (pair|...): the top version in CHANGELOG.md (or VERSION) differs;
+#     - import checks (check|...): exit code 3 - the copies are stale, any other non-zero code - the check failed.
+#   A message is sent only when the summary changes (its sha is kept in STATE_DIR); when everything is clean
+#   again after problems, one "all clean" message is sent.
 #
-#   p4c-repo-check           check and send if the summary changed
-#   p4c-repo-check --print   only print the summary (sends and remembers nothing)
-#   p4c-repo-check --force   send even if the summary did not change
+#     p4c-repo-check           check and send if the summary changed
+#     p4c-repo-check --print   only print the summary (sends and remembers nothing)
+#     p4c-repo-check --force   send even if the summary did not change
 #
-# Sending (the message is Telegram HTML):
-#   SEND_CMD set      - the message is piped to this command (stdin), e.g. your own alert gateway client;
-#   otherwise         - straight to the Telegram Bot API with TG_BOT_TOKEN and TG_CHAT_ID. They are read from
-#                       the environment or from the env file REPO_CHECK_ENV (the systemd unit passes
-#                       /etc/p4c-repo-check/telegram.env via LoadCredential). Nothing configured - the summary
-#                       is only printed.
-# Variables: P4C_REPO_CHECK_CONF, P4C_REPO_CHECK_STATE, P4C_REPO_CHECK_HOST, REPO_CHECK_ENV, SEND_CMD,
-#            TG_BOT_TOKEN, TG_CHAT_ID, TG_API (https://api.telegram.org)
-# Exit codes: 0 - ok (problems are not an error), 2 - configuration error.
-# ==============================================================================
+#   Sending (the message is Telegram HTML):
+#     SEND_CMD set      - the message is piped to this command (stdin), e.g. your own alert gateway client;
+#     otherwise         - straight to the Telegram Bot API with TG_BOT_TOKEN and TG_CHAT_ID. They are read from
+#                         the environment or from the env file REPO_CHECK_ENV (the systemd unit passes
+#                         /etc/p4c-repo-check/telegram.env via LoadCredential). Nothing configured - the summary
+#                         is only printed.
+#   Variables: P4C_REPO_CHECK_CONF, P4C_REPO_CHECK_STATE, P4C_REPO_CHECK_HOST, REPO_CHECK_ENV, SEND_CMD,
+#              TG_BOT_TOKEN, TG_CHAT_ID, TG_API (https://api.telegram.org)
+#   Exit codes: 0 - ok (problems are not an error), 2 - configuration error.
+# RU: p4c-repo-check - ежедневная проверка локальных репозиториев git -> Telegram.
+#   Только чтение: git --no-optional-locks (индекс не обновляется), без fetch - «новее на GitHub»
+#   считается по refs/remotes/origin/main на момент вашего последнего ручного fetch.
+#
+#   Что ищет (репо находятся сами: корень INFRA, вложенные .git внутри него, STERILE/*/.git):
+#     - незакоммиченные изменения; вложенное репо, которого нет в .gitignore корня;
+#     - лишние локальные ветки (кроме main/master), отсоединённый HEAD, записи stash;
+#     - main впереди или позади refs/remotes/origin/main (не отправлено / новее на GitHub);
+#     - пары рабочее ↔ публичная копия (pair|...): различается верхняя версия в CHANGELOG.md (или VERSION);
+#     - проверки импорта (check|...): код возврата 3 - копии устарели, другой ненулевой - проверка не удалась.
+#   Сообщение отправляется, только когда сводка изменилась (её sha хранится в STATE_DIR); когда после проблем
+#   снова всё чисто, отправляется одно сообщение «всё чисто».
+#
+#     p4c-repo-check           проверить и отправить, если сводка изменилась
+#     p4c-repo-check --print   только показать сводку (ничего не отправляет и не запоминает)
+#     p4c-repo-check --force   отправить, даже если сводка не изменилась
+#
+#   Отправка (сообщение в HTML для Telegram):
+#     задан SEND_CMD    - сообщение передаётся этой команде (stdin), например клиенту вашего шлюза алертов;
+#     иначе             - напрямую в Telegram Bot API с TG_BOT_TOKEN и TG_CHAT_ID. Они берутся из
+#                         окружения или из файла REPO_CHECK_ENV (юнит systemd передаёт
+#                         /etc/p4c-repo-check/telegram.env через LoadCredential). Ничего не настроено - сводка
+#                         только печатается.
+#   Переменные: P4C_REPO_CHECK_CONF, P4C_REPO_CHECK_STATE, P4C_REPO_CHECK_HOST, REPO_CHECK_ENV, SEND_CMD,
+#              TG_BOT_TOKEN, TG_CHAT_ID, TG_API (https://api.telegram.org)
+#   Коды возврата: 0 - норма (проблемы не считаются ошибкой), 2 - ошибка настройки.
 set -uo pipefail
 VERSION="0.1.0"
 CONF="${P4C_REPO_CHECK_CONF:-/etc/p4c-repo-check/repos.conf}"
@@ -39,7 +63,10 @@ for a in "$@"; do
     --print) PRINT=1 ;;
     --force) FORCE=1 ;;
     --version) echo "p4c-repo-check ${VERSION}"; exit 0 ;;
-    -h|--help) sed -n '2,29p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help)
+      case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in ru*) l=RU ;; *) l=EN ;; esac
+      awk -v l="$l:" 'NR > 1 && !/^#/ {exit} /^# (EN|RU): / {on = $2 == l; sub(/(EN|RU): /, "")} on {sub(/^# ?/, ""); print}' "$0"
+      exit 0 ;;
     *) echo "unknown option: $a" >&2; exit 2 ;;
   esac
 done
@@ -64,7 +91,7 @@ done < "$CONF"
 
 problems=()
 add() { problems+=("$*"); }
-label() {  # short repo name for the message
+label() {  # short repo name for the message · короткое имя репо для сообщения
   local r="$1"
   if [[ "$r" == "$INFRA" ]]; then echo "infra"
   elif [[ "$r" == "$INFRA"/* ]]; then echo "infra/${r#"$INFRA"/}"
@@ -73,7 +100,7 @@ label() {  # short repo name for the message
 }
 skipped() { local s; for s in "${skips[@]}"; do [[ "$(label "$1")" == "$s" ]] && return 0; done; return 1; }
 
-# --- 1. repos: discovery --------------------------------------------------------------------------
+# --- 1. repos: discovery · репо: поиск ------------------------------------------------------------
 mapfile -t repos < <(
   { [[ -e "$INFRA/.git" ]] && printf '%s\n' "$INFRA"
     find "$INFRA" -mindepth 2 -maxdepth 6 \( -name node_modules -o -name .venv -o -name __pycache__ \) -prune \
@@ -83,7 +110,7 @@ mapfile -t repos < <(
     fi
   } | sort -u)
 
-# --- 2. repos: state ------------------------------------------------------------------------------
+# --- 2. repos: state · репо: состояние ------------------------------------------------------------
 for r in "${repos[@]}"; do
   skipped "$r" && continue
   lbl="$(label "$r")"
@@ -109,7 +136,7 @@ for r in "${repos[@]}"; do
   fi
 done
 
-# --- 3. working ↔ public copy pairs ----------------------------------------------------------------
+# --- 3. working ↔ public copy pairs · пары рабочее ↔ публичная копия ------------------------------
 top_version() {
   local d="$1" v=""
   [[ -f "$d/CHANGELOG.md" ]] && v="$(grep -m1 -E '^## ' "$d/CHANGELOG.md" | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -1)"
@@ -123,7 +150,7 @@ for p in "${pairs[@]}"; do
   [[ -n "$vi" && -n "$vs" && "$vi" != "$vs" ]] && add "public/$s: version $vs, infra/$i has $vi"
 done
 
-# --- 4. import checks -----------------------------------------------------------------------------
+# --- 4. import checks · проверки импорта ----------------------------------------------------------
 for c in "${checks[@]}"; do
   IFS='|' read -r name cmd <<< "$c"
   (cd "$INFRA" && timeout 300 bash -c "$cmd") >/dev/null 2>&1
@@ -135,7 +162,7 @@ for c in "${checks[@]}"; do
   esac
 done
 
-# --- 5. summary and sending -----------------------------------------------------------------------
+# --- 5. summary and sending · сводка и отправка ---------------------------------------------------
 summary="$( (( ${#problems[@]} )) && printf '%s\n' "${problems[@]}" | sort )"
 n=${#problems[@]}
 if (( PRINT )); then
@@ -144,7 +171,8 @@ if (( PRINT )); then
   exit 0
 fi
 
-# Telegram settings from an env file (KEY=VALUE lines; the file is parsed, not sourced).
+# EN: Telegram settings from an env file (KEY=VALUE lines; the file is parsed, not sourced).
+# RU: Настройки Telegram из файла окружения (строки КЛЮЧ=ЗНАЧЕНИЕ; файл разбирается, а не выполняется).
 env_file="${REPO_CHECK_ENV:-${CREDENTIALS_DIRECTORY:+$CREDENTIALS_DIRECTORY/telegram.env}}"
 if [[ -n "$env_file" && -r "$env_file" ]]; then
   while IFS='=' read -r k v; do
@@ -155,7 +183,7 @@ if [[ -n "$env_file" && -r "$env_file" ]]; then
     esac
   done < "$env_file"
 fi
-send() {  # stdin: the message (Telegram HTML); 0 - sent
+send() {  # stdin: the message (Telegram HTML); 0 - sent · stdin: сообщение (HTML для Telegram); 0 - отправлено
   local text; text="$(cat)"
   if [[ -n "${SEND_CMD:-}" ]]; then
     printf '%s\n' "$text" | bash -c "$SEND_CMD"
@@ -166,7 +194,8 @@ send() {  # stdin: the message (Telegram HTML); 0 - sent
     return 1
   fi
   local code
-  # the token goes into the URL via a config on stdin, so it never shows up in the process list
+  # EN: the token goes into the URL via a config on stdin, so it never shows up in the process list
+  # RU: токен попадает в URL через настройки на stdin, поэтому его не видно в списке процессов
   code="$(printf 'url = "%s/bot%s/sendMessage"\n' "${TG_API:-https://api.telegram.org}" "$TG_BOT_TOKEN" \
     | curl -sS -o /dev/null -w '%{http_code}' --max-time 30 -K - \
         --data-urlencode "chat_id=${TG_CHAT_ID}" --data-urlencode "text=${text}" \

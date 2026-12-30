@@ -1,5 +1,7 @@
-# nextcloud/notify.py stops on SIGTERM at once: in the pause between polls and during a request to Nextcloud
-# (without a handler PID 1 of a container ignores SIGTERM, and the container gets SIGKILL after its stop timeout).
+# EN: nextcloud/notify.py stops on SIGTERM at once: in the pause between polls and during a request to Nextcloud
+#   (without a handler PID 1 of a container ignores SIGTERM, and the container gets SIGKILL after its stop timeout).
+# RU: nextcloud/notify.py сразу останавливается по SIGTERM: в паузе между опросами и во время запроса к Nextcloud
+#   (без обработчика PID 1 контейнера игнорирует SIGTERM, и контейнер получает SIGKILL после таймаута остановки).
 import json
 import os
 import signal
@@ -16,7 +18,9 @@ from .test_nextcloud import SRC
 
 
 class NC(BaseHTTPRequestHandler):
-    """A fake Nextcloud: hang=True takes the request and says nothing for 30 s; otherwise an empty activity list."""
+    """EN: A fake Nextcloud: hang=True takes the request and says nothing for 30 s; otherwise an empty activity list.
+    RU: Поддельный Nextcloud: hang=True принимает запрос и молчит 30 с; иначе пустой список активности.
+    """
     def log_message(self, *a): pass
 
     def do_GET(self):
@@ -73,14 +77,16 @@ class Stop(unittest.TestCase):
                 p.communicate()
 
     def test_stop_while_waiting_between_polls(self):
-        rc, out, took = self.stop(self.start())       # the poll is done, then the pause of POLL_SEC=30
+        # EN: the poll is done, then the pause of POLL_SEC=30
+        # RU: опрос выполнен, дальше пауза POLL_SEC=30
+        rc, out, took = self.stop(self.start())
         self.assertEqual(rc, 0, out)
         self.assertLess(took, 3, out)
         self.assertIn("stopped", out)
         self.assertNotIn("Traceback", out)
 
     def test_stop_during_request(self):
-        self.srv.hang = True                           # the request to Nextcloud hangs (timeout 30 s)
+        self.srv.hang = True  # the request to Nextcloud hangs (timeout 30 s) · запрос к Nextcloud зависает (таймаут 30 с)
         rc, out, took = self.stop(self.start())
         self.assertEqual(rc, 0, out)
         self.assertLess(took, 3, out)

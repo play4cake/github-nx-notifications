@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-# Test of p4c-repo-check on fake repositories, a SEND_CMD stub and a fake Telegram Bot API
-# (everything lives in a scratch directory, the system is not touched).
-#   bash test-repo-check.sh <path to p4c-repo-check> <empty scratch directory>
-# shellcheck disable=SC2015,SC2143  # test checks of the form "A && ok || bad" are intentional
+# EN: Test of p4c-repo-check on fake repositories, a SEND_CMD stub and a fake Telegram Bot API
+#   (everything lives in a scratch directory, the system is not touched).
+#     bash test-repo-check.sh <path to p4c-repo-check> <empty scratch directory>
+# RU: Тест p4c-repo-check на поддельных репозиториях, с заглушкой SEND_CMD и поддельным Telegram Bot API
+#   (всё лежит во временном каталоге, система не затрагивается).
+#     bash test-repo-check.sh <путь к p4c-repo-check> <пустой временный каталог>
+# shellcheck disable=SC2015,SC2143  # test checks of the form "A && ok || bad" are intentional · проверки вида "A && ok || bad" сделаны намеренно
 set -uo pipefail
 BIN="$(readlink -f "$1")"; T="$(readlink -f "$2")"
 [[ -x "$BIN" || -f "$BIN" ]] || { echo "no $BIN"; exit 2; }
@@ -22,16 +25,18 @@ mkrepo "$INFRA"
 printf '/clean/\n/svc/\n' > "$INFRA/.gitignore"; git -C "$INFRA" add .gitignore; git -C "$INFRA" commit -q -m ign
 mkrepo "$INFRA/clean"
 mkrepo "$INFRA/svc"; printf '# x\n\n## 1.2.0 — 2026-12-28\n' > "$INFRA/svc/CHANGELOG.md"; git -C "$INFRA/svc" add -A; git -C "$INFRA/svc" commit -q -m v
-mkrepo "$INFRA/a&b"                                   # nested, not in .gitignore (and an HTML special character)
-echo dirty > "$INFRA/dirty.txt"                        # uncommitted in the root
-git -C "$INFRA/clean" branch feature-x                 # extra branch
-# public copy with an origin: 1 ahead, 1 behind
+# EN: nested, not in .gitignore (and an HTML special character)
+# RU: вложенное, нет в .gitignore (и спецсимвол HTML)
+mkrepo "$INFRA/a&b"
+echo dirty > "$INFRA/dirty.txt"                        # uncommitted in the root · незакоммиченное в корне
+git -C "$INFRA/clean" branch feature-x                 # extra branch · лишняя ветка
+# public copy with an origin: 1 ahead, 1 behind · публичная копия с origin: 1 впереди, 1 позади
 git init -q --bare -b main "$T/remote.git"
 mkrepo "$STER/svc-public"; printf '## 1.1.0\n' > "$STER/svc-public/CHANGELOG.md"; git -C "$STER/svc-public" add -A; git -C "$STER/svc-public" commit -q -m v
 git -C "$STER/svc-public" remote add origin "$T/remote.git"; git -C "$STER/svc-public" push -q origin main 2>/dev/null
 git clone -q "$T/remote.git" "$T/other" && git -C "$T/other" commit -q --allow-empty -m up && git -C "$T/other" push -q origin main 2>/dev/null
 git -C "$STER/svc-public" fetch -q origin; git -C "$STER/svc-public" commit -q --allow-empty -m local
-# import checks
+# import checks · проверки импорта
 mkdir -p "$INFRA/chk"; printf 'exit 0\n' > "$INFRA/chk/ok.sh"; printf 'exit 3\n' > "$INFRA/chk/stale.sh"; printf 'exit 1\n' > "$INFRA/chk/err.sh"
 git -C "$INFRA" add chk; git -C "$INFRA" commit -q -m chk
 

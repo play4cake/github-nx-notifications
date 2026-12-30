@@ -1,41 +1,76 @@
 #!/usr/bin/env python3
 # ==============================================================================
-# nextcloud/notify.py - Nextcloud notifications in Telegram.
+# EN: nextcloud/notify.py - Nextcloud notifications in Telegram.
+# RU: nextcloud/notify.py - уведомления Nextcloud в Telegram.
 # ------------------------------------------------------------------------------
-# Events: uploads, changes, deletions, a detected virus.
+# EN: Events: uploads, changes, deletions, a detected virus.
 #
-# How it works: every POLL_SEC it polls the Nextcloud activity API (apps/activity, OCS v2) as the user
-# NC_USER with an app password. New entries pile up while there is activity. The message goes out when
-# a poll comes back empty (the batch is over) or the batch has been growing for longer than MAX_WAIT_SEC.
-#   📥 file_created - uploaded/created     ✏️ file_changed - changed
-#   🗑 file_deleted - deleted               🦠 virus_detected (files_antivirus) - with sound
-# Why the activity API and not webhook_listeners: a virus only shows up in the activity stream
-# (files_antivirus has no event of its own), webhooks are delivered by cron (up to 5 minutes later),
-# while activity entries are written at once.
+#   How it works: every POLL_SEC it polls the Nextcloud activity API (apps/activity, OCS v2) as the user
+#   NC_USER with an app password. New entries pile up while there is activity. The message goes out when
+#   a poll comes back empty (the batch is over) or the batch has been growing for longer than MAX_WAIT_SEC.
+#     📥 file_created - uploaded/created     ✏️ file_changed - changed
+#     🗑 file_deleted - deleted               🦠 virus_detected (files_antivirus) - with sound
+#   Why the activity API and not webhook_listeners: a virus only shows up in the activity stream
+#   (files_antivirus has no event of its own), webhooks are delivered by cron (up to 5 minutes later),
+#   while activity entries are written at once.
 #
-# Cursor (the last activity_id) - STATE_DIR/last_id, saved after a successful send.
-# The first start without a cursor begins from now and does not send old entries.
-# Health: GET :HEALTH_PORT/health -> 200 if the last successful poll was at most 3 intervals ago.
-# Python standard library only (python:3.15-alpine image).
+#   Cursor (the last activity_id) - STATE_DIR/last_id, saved after a successful send.
+#   The first start without a cursor begins from now and does not send old entries.
+#   Health: GET :HEALTH_PORT/health -> 200 if the last successful poll was at most 3 intervals + 30 s ago.
+#   Python standard library only (python:3.15-alpine image).
 #
-# Environment:
-#   NC_URL (http://nextcloud), NC_HOST (cloud.example.com - the Host header, must be in trusted_domains;
-#   empty - not set), NC_PUBLIC_URL (https://cloud.example.com - for links), NC_USER, NC_APP_PASSWORD,
-#   TG_BOT_TOKEN, TG_CHAT_ID, HOST_LABEL (nextcloud), UI_LANG (en | ru), POLL_SEC (30), MAX_WAIT_SEC (300),
-#   STATE_DIR (/state), HEALTH_PORT (8080),
-#   DRY_RUN=1 - print messages instead of sending (testing), START_FROM=<id> - start from this id (testing).
-#   TV_URL, TV_TOKEN, TV_FALLBACK_AFTER (600) - optional alert gateway.
-#   If set, a batch goes to POST ${TV_URL}/v1/send (service nextcloud-notify; a virus is crit with sound,
-#   everything else is a silent info) without our own footer: the gateway signs it. A rejected key (401/403)
-#   sends directly at once; if the gateway is unreachable the batch waits (as when Telegram fails), and after
-#   TV_FALLBACK_AFTER seconds it is sent directly with a "bypassed the gateway" note; 400/413 drop the batch
-#   (a retry would not help).
+#   Environment:
+#     NC_URL (http://nextcloud), NC_HOST (cloud.example.com - the Host header, must be in trusted_domains;
+#     empty - not set), NC_PUBLIC_URL (https://cloud.example.com - for links), NC_USER, NC_APP_PASSWORD,
+#     TG_BOT_TOKEN, TG_CHAT_ID, HOST_LABEL (nextcloud), UI_LANG (en | ru), POLL_SEC (30), MAX_WAIT_SEC (300),
+#     STATE_DIR (/state), HEALTH_PORT (8080),
+#     DRY_RUN=1 - print messages instead of sending (testing), START_FROM=<id> - start from this id (testing).
+#     TV_URL, TV_TOKEN, TV_FALLBACK_AFTER (600) - optional alert gateway.
+#     If set, a batch goes to POST ${TV_URL}/v1/send (service nextcloud-notify; a virus is crit with sound,
+#     everything else is a silent info) without our own footer: the gateway signs it. A rejected key (401/403)
+#     sends directly at once; if the gateway is unreachable the batch waits (as when Telegram fails), and after
+#     TV_FALLBACK_AFTER seconds it is sent directly with a "bypassed the gateway" note; 400/413 drop the batch
+#     (a retry would not help).
 #
-# Stop: SIGTERM or SIGINT sets the STOP flag, so the pause between polls ends at once, and a request that is
-# waiting for Nextcloud, the gateway or Telegram (up to 30 s) is dropped. In a container Python is PID 1, and
-# the kernel does not apply the default action of SIGTERM to PID 1: without a handler the container would wait
-# for its stop timeout and get SIGKILL. The cursor moves only after a send, so a batch that was not sent is not
-# lost: its entries are read again after the start. Exit code 0, "stopped" in the log.
+#   Stop: SIGTERM or SIGINT sets the STOP flag, so the pause between polls ends at once, and a request that is
+#   waiting for Nextcloud, the gateway or Telegram (up to 30 s) is dropped. In a container Python is PID 1, and
+#   the kernel does not apply the default action of SIGTERM to PID 1: without a handler the container would wait
+#   for its stop timeout and get SIGKILL. The cursor moves only after a send, so a batch that was not sent is not
+#   lost: its entries are read again after the start. Exit code 0, "stopped" in the log.
+# RU: События: загрузки, изменения, удаления, найденный вирус.
+#
+#   Как работает: раз в POLL_SEC опрашивает API активности Nextcloud (apps/activity, OCS v2) от пользователя
+#   NC_USER с паролем приложения. Новые записи копятся, пока идёт активность. Сообщение уходит, когда
+#   опрос вернулся пустым (пачка закончилась) или пачка копится дольше MAX_WAIT_SEC.
+#     📥 file_created - загружено/создано    ✏️ file_changed - изменено
+#     🗑 file_deleted - удалено               🦠 virus_detected (files_antivirus) - со звуком
+#   Почему API активности, а не webhook_listeners: вирус виден только в ленте активности
+#   (у files_antivirus нет своего события), webhook доставляет cron (до 5 минут позже),
+#   а записи активности появляются сразу.
+#
+#   Курсор (последний activity_id) - STATE_DIR/last_id, сохраняется после удачной отправки.
+#   Первый запуск без курсора начинает с текущего момента и старые записи не отправляет.
+#   Состояние: GET :HEALTH_PORT/health -> 200, если последний удачный опрос был не больше 3 интервалов + 30 с назад.
+#   Только стандартная библиотека Python (образ python:3.15-alpine).
+#
+#   Переменные окружения:
+#     NC_URL (http://nextcloud), NC_HOST (cloud.example.com - заголовок Host, должен быть в trusted_domains;
+#     пусто - не задаётся), NC_PUBLIC_URL (https://cloud.example.com - для ссылок), NC_USER, NC_APP_PASSWORD,
+#     TG_BOT_TOKEN, TG_CHAT_ID, HOST_LABEL (nextcloud), UI_LANG (en | ru), POLL_SEC (30), MAX_WAIT_SEC (300),
+#     STATE_DIR (/state), HEALTH_PORT (8080),
+#     DRY_RUN=1 - печатать сообщения вместо отправки (проверка), START_FROM=<id> - начать с этого id (проверка).
+#     TV_URL, TV_TOKEN, TV_FALLBACK_AFTER (600) - необязательный шлюз алертов.
+#     Если задан, пачка идёт в POST ${TV_URL}/v1/send (service nextcloud-notify; вирус - crit со звуком,
+#     всё остальное - тихий info) без нашей подписи: подписывает шлюз. Если ключ не принят (401/403),
+#     отправляем сразу напрямую; если шлюз недоступен, пачка ждёт (как при сбое Telegram), а через
+#     TV_FALLBACK_AFTER секунд уходит напрямую с пометкой «мимо шлюза»; при 400/413 пачка отбрасывается
+#     (повтор не поможет).
+#
+#   Остановка: SIGTERM или SIGINT ставит флаг STOP, поэтому пауза между опросами сразу кончается, а запрос,
+#   который ждёт Nextcloud, шлюз или Telegram (до 30 с), прерывается. В контейнере Python - это PID 1, а ядро
+#   не применяет к PID 1 действие SIGTERM по умолчанию: без обработчика контейнер ждал бы своего таймаута
+#   остановки и получал SIGKILL. Курсор сдвигается только после отправки, поэтому неотправленная пачка не
+#   теряется: её записи читаются снова после запуска. Код возврата 0, в журнале "stopped".
 # ==============================================================================
 import base64
 import contextlib
@@ -71,7 +106,8 @@ TV_TOKEN = ENV("TV_TOKEN", "").strip()
 TV_FALLBACK_AFTER = int(ENV("TV_FALLBACK_AFTER", "600") or 600)
 START_FROM = ENV("START_FROM", "")
 
-# Message texts: (English, Russian). UI_LANG picks the column.
+# EN: Message texts: (English, Russian). UI_LANG picks the column.
+# RU: Тексты сообщений: (английский, русский). Столбец выбирает UI_LANG.
 LANGS = ("en", "ru")
 TEXTS = {
     "file_created": ("Uploaded", "Загружено"),
@@ -92,7 +128,9 @@ _lang = 0
 
 
 def set_lang(lang):
-    """Select the message language: "en" or "ru" (anything else falls back to English)."""
+    """EN: Select the message language: "en" or "ru" (anything else falls back to English).
+    RU: Выбирает язык сообщений: "en" или "ru" (для всего остального английский).
+    """
     global _lang
     _lang = LANGS.index(lang) if lang in LANGS else 0
 
@@ -104,24 +142,30 @@ def t(key, **kw):
 
 set_lang((ENV("UI_LANG", "en") or "en").strip().lower())
 
-TYPES = {  # activity type -> (icon, with sound)
+TYPES = {  # activity type -> (icon, with sound) · тип активности -> (значок, со звуком)
     "file_created": ("📥", False),
     "file_changed": ("✏️", False),
     "file_deleted": ("🗑", False),
     "virus_detected": ("🦠", True),
 }
-MAX_LINES = 15        # lines per type, then "…and N more"
-TG_LIMIT = 3900       # margin below the Telegram limit of 4096
+MAX_LINES = 15        # lines per type, then "…and N more" · строк на тип, дальше «…и ещё N»
+TG_LIMIT = 3900       # margin below the Telegram limit of 4096 · запас до лимита Telegram 4096
 
 AUTH = "Basic " + base64.b64encode(f"{NC_USER}:{NC_APP_PASSWORD}".encode()).decode()
 health = {"last_ok": 0.0, "last_id": 0, "sent": 0, "errors": 0}
-gateway_fail_since = 0.0   # since when the gateway has not accepted the current batch (0 - it accepts)
-STOP = threading.Event()   # SIGTERM or SIGINT came
-_net_depth = 0             # > 0: the main thread waits for the network (then a signal drops the request)
+# EN: since when the gateway has not accepted the current batch (0 - it accepts)
+# RU: с какого момента шлюз не принимает текущую пачку (0 - принимает)
+gateway_fail_since = 0.0
+STOP = threading.Event()   # SIGTERM or SIGINT came · пришёл SIGTERM или SIGINT
+# EN: > 0: the main thread waits for the network (then a signal drops the request)
+# RU: > 0: основной поток ждёт сеть (тогда сигнал прерывает запрос)
+_net_depth = 0
 
 
 class Stopping(BaseException):
-    """A stop during a network request. A BaseException, so `except Exception` of the poll loop does not catch it."""
+    """EN: A stop during a network request. A BaseException, so `except Exception` of the poll loop does not catch it.
+    RU: Остановка во время сетевого запроса. Это BaseException, поэтому `except Exception` цикла опроса его не ловит.
+    """
 
 
 @contextlib.contextmanager
@@ -165,9 +209,11 @@ def nc_request(method, path, body=None, headers=None):
 
 
 def fetch_activities(since):
-    """New entries after `since` (ascending) and the new cursor."""
+    """EN: New entries after `since` (ascending) and the new cursor.
+    RU: Новые записи после `since` (по возрастанию) и новый курсор.
+    """
     out, cursor = [], since
-    for _ in range(20):  # at most 20 pages per poll
+    for _ in range(20):  # at most 20 pages per poll · не больше 20 страниц за опрос
         q = urllib.parse.urlencode({"format": "json", "since": cursor, "sort": "asc", "limit": 100})
         st, hd, body = nc_request("GET", f"/ocs/v2.php/apps/activity/api/v2/activity/all?{q}")
         if st == 304:
@@ -201,7 +247,9 @@ def latest_id():
 
 
 def file_size(path):
-    """Size of a file/folder (oc:size) and whether it is a folder, or None if it is already gone."""
+    """EN: Size of a file/folder (oc:size) and whether it is a folder, or None if it is already gone.
+    RU: Размер файла/папки (oc:size) и папка ли это, или None, если его уже нет.
+    """
     dav = f"/remote.php/dav/files/{urllib.parse.quote(NC_USER)}{urllib.parse.quote(path)}"
     body = (b'<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns">'
             b'<d:prop><oc:size/><d:resourcetype/></d:prop></d:propfind>')
@@ -233,8 +281,10 @@ def dir_link(path):
 
 
 def build_message(acts):
-    """Group entries by type; a file created and changed right away is shown only as uploaded."""
-    groups = {ty: {} for ty in TYPES}  # type -> {path: extra text}
+    """EN: Group entries by type; a file created and changed right away is shown only as uploaded.
+    RU: Группирует записи по типу; файл, который создан и сразу изменён, показан только как загруженный.
+    """
+    groups = {ty: {} for ty in TYPES}  # type -> {path: extra text} · тип -> {путь: дополнительный текст}
     viruses = []
     for a in acts:
         ty = a.get("type")
@@ -245,7 +295,9 @@ def build_message(acts):
             rich = a.get("subject_rich") or []
             params = rich[1] if len(rich) > 1 and isinstance(rich[1], dict) else {}
             virus = (params.get("virus") or {}).get("name") or a.get("subject") or "?"
-            upload = ".part" in name or ".ocTransferId" in name   # Nextcloud does not keep the name of a file being uploaded
+            # EN: Nextcloud does not keep the name of a file being uploaded
+            # RU: Nextcloud не сохраняет имя файла, который ещё загружается
+            upload = ".part" in name or ".ocTransferId" in name
             where = t("upload_rejected") if upload else t("file", name=html.escape(name))
             viruses.append(f"<code>{html.escape(virus)}</code> — {where}")
             continue
@@ -273,7 +325,8 @@ def build_message(acts):
         if not items:
             continue
         sound = sound or loud
-        # by folder: one folder -> "in /dir" in the heading, several -> a 📁 subheading for each
+        # EN: by folder: one folder -> "in /dir" in the heading, several -> a 📁 subheading for each
+        # RU: по папкам: одна папка -> «в /dir» в заголовке, несколько -> подзаголовок 📁 для каждой
         by_dir = {}
         for p in sorted(items):
             by_dir.setdefault(p.rsplit("/", 1)[0] or "/", []).append(p)
@@ -315,7 +368,9 @@ def footer():
 
 
 def gateway_post(text, sound):
-    """POST to the gateway: the HTTP status code, 0 - no answer."""
+    """EN: POST to the gateway: the HTTP status code, 0 - no answer.
+    RU: POST в шлюз: код статуса HTTP, 0 - нет ответа.
+    """
     body = json.dumps({"service": "nextcloud-notify", "text": text, "level": "crit" if sound else "info",
                        "silent": not sound}, ensure_ascii=False).encode()
     req = urllib.request.Request(TV_URL + "/v1/send", data=body, method="POST",
@@ -331,7 +386,9 @@ def gateway_post(text, sound):
 
 
 def tg_send(text, sound):
-    """`text` has no footer. True - delivered (or dropped for good), False - retry the batch later."""
+    """EN: `text` has no footer. True - delivered (or dropped for good), False - retry the batch later.
+    RU: `text` без подписи. True - доставлено (или отброшено насовсем), False - повторить пачку позже.
+    """
     global gateway_fail_since
     if DRY_RUN:
         print("----- DRY_RUN, with sound" if sound else "----- DRY_RUN, silent")
@@ -378,7 +435,9 @@ def tg_send(text, sound):
                 log(f"[ERROR] Telegram HTTP {e.code}: {e.read()[:200]!r}")
         finally:
             e.close()
-    except Exception as e:  # network: never print the token from the error text
+    except Exception as e:
+        # EN: network: never print the token from the error text
+        # RU: сеть: никогда не печатать токен из текста ошибки
         log(f"[ERROR] Telegram: {type(e).__name__}")
     return False
 
@@ -438,7 +497,9 @@ def main():
 
 
 def run(pending):
-    """The poll loop until STOP. pending - the list of entries not sent yet, shared with main for the stop line."""
+    """EN: The poll loop until STOP. pending - the list of entries not sent yet, shared with main for the stop line.
+    RU: Цикл опроса до STOP. pending - список ещё не отправленных записей, общий с main для строки об остановке.
+    """
     committed = int(START_FROM) if START_FROM else read_cursor()
     while committed is None:
         if STOP.is_set():
@@ -463,7 +524,8 @@ def run(pending):
                 if not pending:
                     pending_since = time.time()
                 pending.extend(relevant)
-            # the batch is over (a poll without new events) or has been growing too long -> send it
+            # EN: the batch is over (a poll without new events) or has been growing too long -> send it
+            # RU: пачка закончилась (опрос без новых событий) или копится слишком долго -> отправляем
             if pending and (not relevant or time.time() - pending_since >= MAX_WAIT_SEC):
                 text, sound = build_message(pending)
                 if text is None or tg_send(text, sound):
@@ -473,7 +535,9 @@ def run(pending):
                     committed = fetched
                     save_cursor(committed)
             elif not pending and fetched != committed:
-                committed = fetched  # only unrelated entries (calendar, security)
+                # EN: only unrelated entries (calendar, security)
+                # RU: только посторонние записи (календарь, безопасность)
+                committed = fetched
                 save_cursor(committed)
         except Exception as e:
             health["errors"] += 1
