@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- README: a table of contents for both languages; documentation only.
 - README: banner, detailed diagram, message examples in English and Russian, terminals (one animated) and one row of badges; `tools/render-images.sh` renders the PNG. No code changes.
 - README: the Russian part now has the same sections as the English one (build, run, settings, repo-check, tests); notes moved out of the code blocks.
 

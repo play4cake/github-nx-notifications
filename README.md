@@ -1,5 +1,7 @@
 <p align="center"><img src="docs/banner.png" alt="github-nx-notifications" width="100%"></p>
 
+<p align="center"><a href="#english">🇬🇧 English</a> · <a href="#russian">🇷🇺 Русский</a></p>
+
 <p align="center">
   <a href="https://github.com/play4cake/github-nx-notifications/releases"><img src="https://img.shields.io/github/v/release/play4cake/github-nx-notifications?style=flat-square&amp;color=7cc4ff&amp;labelColor=231b4a" alt="Release"></a>
   <a href="https://github.com/play4cake/github-nx-notifications/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/play4cake/github-nx-notifications/ci.yml?branch=main&amp;label=CI&amp;style=flat-square&amp;labelColor=231b4a" alt="CI"></a>
@@ -11,12 +13,21 @@
   <a href="https://github.com/play4cake/github-nx-notifications/pkgs/container/github-nx-notifications"><img src="docs/badges/container-image.svg" alt="Container image: Docker, Podman"></a>
 </p>
 
-# github-nx-notifications
+<a id="contents"></a>
 
-<p align="center"><a href="#english">🇬🇧 English</a> · <a href="#russian">🇷🇺 Русский</a></p>
+## 📖 Contents · Содержание
+
+| 🇬🇧 English | 🇷🇺 Русский |
+| --- | --- |
+| [Build](#en-build) | [Сборка](#ru-build) |
+| [Run](#en-run) | [Запуск](#ru-run) |
+| [Settings](#en-settings) | [Настройки](#ru-settings) |
+| [repo-check](#en-repo-check) | [repo-check](#ru-repo-check) |
+| [Tests](#en-tests) | [Тесты](#ru-tests) |
+| [License](#en-license) | [Лицензия](#ru-license) |
 
 <a id="english"></a>
-## English
+# ☁️ github-nx-notifications
 
 One container image for two small Telegram notifiers, plus a daily check of local git repositories.
 
@@ -37,7 +48,8 @@ test means no image.
 
 <p align="center"><img src="docs/weekly-en.png" alt="Telegram message «GitHub this week»: PRs, issues, stars, comments, CI, contributions and totals" width="70%"><br><sub>The weekly summary (Sunday 12:00 by default).</sub></p>
 
-### Build
+<a id="en-build"></a>
+## Build
 
 With Podman:
 
@@ -70,7 +82,8 @@ gh attestation verify oci://ghcr.io/play4cake/github-nx-notifications:0.1.2 \
   --repo play4cake/github-nx-notifications
 ```
 
-### Run
+<a id="en-run"></a>
+## Run
 
 The commands are for Podman. With Docker, write `docker` instead of `podman`.
 
@@ -132,7 +145,8 @@ curl -s http://127.0.0.1:9887/metrics | head
 
 Start only the services you need, they don't depend on each other.
 
-### Settings
+<a id="en-settings"></a>
+## Settings
 
 All settings of github-notify and github-exporter are in the
 [README of github-notify](https://github.com/play4cake/github-notify#readme). Settings of nextcloud-notify:
@@ -158,7 +172,8 @@ messages go straight to the bot:
 | `TV_URL`, `TV_TOKEN` | – | address of the gateway and the key |
 | `TV_FALLBACK_AFTER` | `600` | after how many seconds without the gateway to send directly by the bot |
 
-### repo-check
+<a id="en-repo-check"></a>
+## repo-check
 
 This one runs on the host, not in the container. Install it and fill in two files:
 
@@ -196,7 +211,8 @@ Remove it, together with its settings and state:
 sudo bash repo-check/install.sh --uninstall
 ```
 
-### Tests
+<a id="en-tests"></a>
+## Tests
 
 The tests need only Python 3, Bash, Git and curl. They use a fake GitHub, Nextcloud and Telegram, nothing is sent anywhere.
 Run each command from the root of the repository.
@@ -222,12 +238,13 @@ bash repo-check/tests/test-repo-check.sh repo-check/p4c-repo-check "$(mktemp -d)
 
 The same tests run in CI on every pull request.
 
-### License
+<a id="en-license"></a>
+## License
 
 MIT, see [LICENSE](LICENSE).
 
 <a id="russian"></a>
-## Русский
+# ☁️ github-nx-notifications
 
 Один образ для двух маленьких уведомителей в Telegram и ежедневная сверка локальных git-репо.
 
@@ -248,7 +265,8 @@ github-notify: код проекта [play4cake/github-notify](https://github.co
 
 <p align="center"><img src="docs/weekly-ru.png" alt="Сообщение «GitHub за неделю»: PR, issues, звёзды, комментарии, CI, вклад и итоги" width="70%"><br><sub>Сводка за неделю (по умолчанию в воскресенье в 12:00).</sub></p>
 
-### Сборка
+<a id="ru-build"></a>
+## Сборка
 
 В Podman:
 
@@ -281,7 +299,8 @@ gh attestation verify oci://ghcr.io/play4cake/github-nx-notifications:0.1.2 \
   --repo play4cake/github-nx-notifications
 ```
 
-### Запуск
+<a id="ru-run"></a>
+## Запуск
 
 Команды даны для Podman. Для Docker пишите `docker` вместо `podman`.
 
@@ -343,7 +362,8 @@ curl -s http://127.0.0.1:9887/metrics | head
 
 Запускайте только нужные службы, друг от друга они не зависят.
 
-### Настройки
+<a id="ru-settings"></a>
+## Настройки
 
 Все настройки github-notify и github-exporter описаны в
 [README проекта github-notify](https://github.com/play4cake/github-notify#readme). Настройки nextcloud-notify:
@@ -369,7 +389,8 @@ curl -s http://127.0.0.1:9887/metrics | head
 | `TV_URL`, `TV_TOKEN` | – | адрес шлюза и ключ |
 | `TV_FALLBACK_AFTER` | `600` | через сколько секунд без шлюза слать напрямую ботом |
 
-### repo-check
+<a id="ru-repo-check"></a>
+## repo-check
 
 Работает на самом хосте, не в контейнере. Установите и заполните два файла:
 
@@ -407,7 +428,8 @@ sudo systemctl start p4c-repo-check.service
 sudo bash repo-check/install.sh --uninstall
 ```
 
-### Тесты
+<a id="ru-tests"></a>
+## Тесты
 
 Нужны только Python 3, Bash, Git и curl. GitHub, Nextcloud и Telegram в тестах поддельные, наружу ничего не уходит.
 Каждую команду запускайте из корня репозитория.
@@ -433,6 +455,7 @@ bash repo-check/tests/test-repo-check.sh repo-check/p4c-repo-check "$(mktemp -d)
 
 Те же тесты идут в CI на каждый pull request.
 
-### Лицензия
+<a id="ru-license"></a>
+## Лицензия
 
 MIT, см. [LICENSE](LICENSE).
