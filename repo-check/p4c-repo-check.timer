@@ -1,5 +1,7 @@
-# p4c-repo-check once a day at 10:00;
-# a missed run (the PC was off) happens after it is switched on.
+# EN: p4c-repo-check once a day at 10:00;
+#   a missed run (the PC was off) happens after it is switched on.
+# RU: p4c-repo-check раз в день в 10:00;
+#   пропущенный запуск (ПК был выключен) выполняется после включения.
 [Unit]
 Description=p4c-repo-check: daily check of local git repositories
 

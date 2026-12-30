@@ -1,11 +1,19 @@
-# One image for github-notify (notifier + exporter) and nextcloud-notify.
-# Build:
-#   podman build --format docker -t localhost/github-nx-notifications:<version> .
-# --format docker keeps the HEALTHCHECK instruction (OCI images drop it).
-# The tests of both services run during the build: a failing test means no image.
-# Run:
-#   github-notify:    the default command `run`, or `exporter`
-#   nextcloud-notify: --entrypoint python3 ... -I /app/nextcloud/notify.py
+# EN: One image for github-notify (notifier + exporter) and nextcloud-notify.
+#   Build:
+#     podman build --format docker -t localhost/github-nx-notifications:<version> .
+#   --format docker keeps the HEALTHCHECK instruction (OCI images drop it).
+#   The tests of both services run during the build: a failing test means no image.
+#   Run:
+#     github-notify:    the default command `run`, or `exporter`
+#     nextcloud-notify: --entrypoint python3 ... -I /app/nextcloud/notify.py
+# RU: Один образ для github-notify (уведомления и экспортёр) и nextcloud-notify.
+#   Сборка:
+#     podman build --format docker -t localhost/github-nx-notifications:<версия> .
+#   --format docker сохраняет инструкцию HEALTHCHECK (в образах OCI она теряется).
+#   Тесты обеих служб идут во время сборки: упавший тест означает, что образа не будет.
+#   Запуск:
+#     github-notify:    команда по умолчанию `run` или `exporter`
+#     nextcloud-notify: --entrypoint python3 ... -I /app/nextcloud/notify.py
 FROM docker.io/library/python:3.15-alpine
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -28,7 +36,8 @@ LABEL org.opencontainers.image.title="github-nx-notifications" \
       org.opencontainers.image.source="https://github.com/play4cake/github-nx-notifications" \
       org.opencontainers.image.licenses="MIT"
 
-# 65534 = nobody. It writes only to /data (github-notify) or /state (nextcloud-notify), both volumes.
+# EN: 65534 = nobody. It writes only to /data (github-notify) or /state (nextcloud-notify), both volumes.
+# RU: 65534 = nobody. Пишет только в /data (github-notify) или /state (nextcloud-notify), это тома.
 USER 65534:65534
 EXPOSE 8080/tcp
 VOLUME ["/data", "/state"]

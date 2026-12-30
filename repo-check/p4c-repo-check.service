@@ -1,6 +1,9 @@
-# p4c-repo-check - read-only check of local git repositories.
-# Runs as the owner of the repos (root on someone else's repos hits git's safe.directory; install.sh sets User=).
-# The Telegram token comes through LoadCredential: /etc/p4c-repo-check/telegram.env stays root:root 600.
+# EN: p4c-repo-check - read-only check of local git repositories.
+#   Runs as the owner of the repos (root on someone else's repos hits git's safe.directory; install.sh sets User=).
+#   The Telegram token comes through LoadCredential: /etc/p4c-repo-check/telegram.env stays root:root 600.
+# RU: p4c-repo-check - проверка локальных репозиториев git, только чтение.
+#   Работает от владельца репо (root на чужих репо упирается в safe.directory у git; User= задаёт install.sh).
+#   Токен Telegram приходит через LoadCredential: /etc/p4c-repo-check/telegram.env остаётся root:root 600.
 [Unit]
 Description=p4c-repo-check: check local git repositories (working and public copies) -> Telegram
 Wants=network-online.target
@@ -14,7 +17,8 @@ ExecStart=/usr/local/sbin/p4c-repo-check
 LoadCredential=telegram.env:/etc/p4c-repo-check/telegram.env
 StateDirectory=p4c-repo-check
 StateDirectoryMode=0700
-# read-only: the repos and the system are not writable, temporary files are private
+# EN: read-only: the repos and the system are not writable, temporary files are private
+# RU: только чтение: репо и система недоступны для записи, временные файлы свои
 ProtectSystem=strict
 ProtectHome=read-only
 PrivateTmp=yes

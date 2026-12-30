@@ -1,12 +1,19 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# repo-check/install.sh - install p4c-repo-check (as root).
-#   sudo REPO_USER=<repo owner> bash install.sh   install/update (default owner: SUDO_USER)
-#   sudo bash install.sh                          the same; /etc/p4c-repo-check/repos.conf is not overwritten
-#                                                 (if it differs, repos.conf.new is put next to it)
-#   sudo bash install.sh --uninstall              remove (the state in /var/lib/p4c-repo-check too)
-# Telegram: put TG_BOT_TOKEN= and TG_CHAT_ID= into /etc/p4c-repo-check/telegram.env (root:root 600);
-# a template is created on the first install.
+# EN: repo-check/install.sh - install p4c-repo-check (as root).
+#     sudo REPO_USER=<repo owner> bash install.sh   install/update (default owner: SUDO_USER)
+#     sudo bash install.sh                          the same; /etc/p4c-repo-check/repos.conf is not overwritten
+#                                                   (if it differs, repos.conf.new is put next to it)
+#     sudo bash install.sh --uninstall              remove (the state in /var/lib/p4c-repo-check too)
+#   Telegram: put TG_BOT_TOKEN= and TG_CHAT_ID= into /etc/p4c-repo-check/telegram.env (root:root 600);
+#   a template is created on the first install.
+# RU: repo-check/install.sh - установка p4c-repo-check (от root).
+#     sudo REPO_USER=<владелец репо> bash install.sh  установить/обновить (владелец по умолчанию: SUDO_USER)
+#     sudo bash install.sh                            то же; /etc/p4c-repo-check/repos.conf не перезаписывается
+#                                                     (если он отличается, рядом кладётся repos.conf.new)
+#     sudo bash install.sh --uninstall                удалить (и состояние в /var/lib/p4c-repo-check)
+#   Telegram: впишите TG_BOT_TOKEN= и TG_CHAT_ID= в /etc/p4c-repo-check/telegram.env (root:root 600);
+#   заготовка создаётся при первой установке.
 # ==============================================================================
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -25,7 +32,8 @@ command -v curl >/dev/null || echo "WARNING: no curl - messages cannot be sent t
 U="${REPO_USER:-${SUDO_USER:-}}"
 [[ -n "$U" && "$U" != root ]] || { echo "name the repo owner: sudo REPO_USER=<name> bash install.sh" >&2; exit 1; }
 id "$U" >/dev/null 2>&1 || { echo "no user $U" >&2; exit 1; }
-# the directory with the repos (INFRA in the config) must be mounted before the run
+# EN: the directory with the repos (INFRA in the config) must be mounted before the run
+# RU: каталог с репо (INFRA в настройках) должен быть подключён до запуска
 
 install -m 755 -o root -g root "$HERE/p4c-repo-check" /usr/local/sbin/p4c-repo-check
 install -d -m 755 /etc/p4c-repo-check
